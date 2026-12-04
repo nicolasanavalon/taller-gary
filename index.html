@@ -493,6 +493,14 @@
       box-shadow:0 3px 10px rgba(14,124,102,.35)}
     .prod-toggle-mini.apli.on{background:#6d4aa8;border-color:#4f3179;color:#fff;
       box-shadow:0 3px 10px rgba(109,74,168,.35)}
+    .prod-estado{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 8px;font:inherit;font-size:11.5px;font-weight:700;
+      color:var(--muted);cursor:pointer;max-width:170px}
+    .prod-info-actions .prod-estado{font-size:10.5px;padding:5px 6px}
+    .prod-estado.est-pendiente-logo{background:#d4483d;border-color:#a8342b;color:#fff}
+    .prod-estado.est-pendiente-visto-bueno{background:#e0a11b;border-color:#b07c0c;color:#fff}
+    .prod-estado.est-imprimiendo{background:#2f6fd0;border-color:#2152a0;color:#fff}
+    .prod-estado.est-impreso{background:#4b3fa8;border-color:#352b80;color:#fff}
+    .prod-estado.est-sublimado{background:var(--teal);border-color:var(--teal-d);color:#fff}
     .prod-toggle-mini.letti.on{background:#c9720e;border-color:#9c5709;color:#fff;
       box-shadow:0 3px 10px rgba(201,114,14,.35)}
     /* Casillero redondo junto al título del producto (solo tarjetas de celular): gris =
@@ -7498,7 +7506,7 @@ function prodRowsVista(){
   if(prodStatFiltro==='aplicado') rows=rows.filter(r=>!r.entregada && r.aplicada);
   if(prodStatFiltro==='sublim') rows=rows.filter(r=>!r.entregada && r.sublimacion);
   const q=(prodBusqueda||'').trim().toLowerCase();
-  if(q) rows=rows.filter(r=>[r.ot,r.cliente,r.comuna,r.producto,r.etapa,r.tela,r.obs].some(v=>(''+(v||'')).toLowerCase().includes(q)));
+  if(q) rows=rows.filter(r=>[r.ot,r.cliente,r.comuna,r.producto,r.etapa,r.estadoProd,r.tela,r.obs].some(v=>(''+(v||'')).toLowerCase().includes(q)));
   if(prodSoloChile) rows=rows.filter(r=>esBanderaDeChile(r.producto));
   if(prodSoloChile){
     // Agrupadas por medida y luego por tela (para no mezclar, ej., Bistrech con Raso en el
@@ -7524,7 +7532,7 @@ function prodRowsVista(){
   return rows;
 }
 function prodEmptyRowHtml(){
-  return `<tr><td colspan="17"><div class="prod-empty">Sin filas para mostrar. Usa "+ Nueva fila" o "📥 Importar filas".</div></td></tr>`;
+  return `<tr><td colspan="18"><div class="prod-empty">Sin filas para mostrar. Usa "+ Nueva fila" o "📥 Importar filas".</div></td></tr>`;
 }
 function prodThumbHtml(r){
   if(r.foto) return `<div class="prod-thumb-cell" onclick="prodAbrirFoto('${r.uid}')"><img src="${r.foto}"></div>`;
@@ -7552,6 +7560,7 @@ function prodFilaHtml(r, sep){
     <td class="num"><input value="${esc(r.cant)}" oninput="prodInput(this,'${r.uid}','cant')" style="width:46px"></td>
     <td class="tiny"><button class="prod-toggle-mini ${r.sublimacion?'on':''}" title="Subli" onclick="prodToggleFlag('${r.uid}','sublimacion')">${r.sublimacion?'✓':''}</button></td>
     <td class="tiny"><button class="prod-toggle-mini ${r.aplicada?'on':''}" title="Apli" onclick="prodToggleFlag('${r.uid}','aplicada')">${r.aplicada?'✓':''}</button></td>
+    <td>${prodEstadoHtml(r)}</td>
     <td><textarea class="prod-ta" rows="2" oninput="prodInput(this,'${r.uid}','obs')" style="width:150px">${esc(r.obs)}</textarea></td>
     <td><textarea class="prod-ta" rows="2" oninput="prodInput(this,'${r.uid}','etapa')" style="width:130px" placeholder="Status">${esc(r.etapa)}</textarea></td>
     <td>${prodAnexoHtml(r)}</td>
@@ -7632,6 +7641,7 @@ function prodItemCardHtml(r, conOt){
             <button class="prod-toggle-mini subli ${r.sublimacion?'on':''}" title="Subli" onclick="prodToggleFlag('${r.uid}','sublimacion')">🎨 Subli${r.sublimacion?' ✓':''}</button>
             <button class="prod-toggle-mini apli ${r.aplicada?'on':''}" title="Apli" onclick="prodToggleFlag('${r.uid}','aplicada')">🧵 Apli${r.aplicada?' ✓':''}</button>
             <button class="prod-toggle-mini letti ${r.letti?'on':''}" title="Letti" onclick="prodToggleFlag('${r.uid}','letti')">🏷️ Letti${r.letti?' ✓':''}</button>
+            ${prodEstadoHtml(r)}
             ${prodAnexoHtml(r)}
           </div>
         </div>
@@ -7849,7 +7859,7 @@ function renderProduccion(m){
         <thead><tr>
           <th style="width:26px"></th>
           <th>ID</th><th>Cliente</th><th>Comuna</th><th>F. Comp.</th><th>Dif</th><th class="prod-col-freeze">Foto</th>
-          <th>Producto</th><th>Medida</th><th>Tela</th><th>Cant</th><th class="tiny">Subli</th><th class="tiny">Apli</th><th>Obs</th><th>Status</th><th>Anexo</th><th></th>
+          <th>Producto</th><th>Medida</th><th>Tela</th><th>Cant</th><th class="tiny">Subli</th><th class="tiny">Apli</th><th>Estado</th><th>Obs</th><th>Status</th><th>Anexo</th><th></th>
         </tr></thead>
         <tbody>${rows.length? prodFilasHtml(rows) : prodEmptyRowHtml()}</tbody>
       </table>
@@ -8470,6 +8480,18 @@ function prodBuscar(v){
 }
 function prodCambiarTab(t){ prodTab=t; render(); }
 function prodFiltrarStat(k){ prodStatFiltro=(prodStatFiltro===k? null : k); render(); }
+/* Estado de producción de cada bandera (lista desplegable junto a Subli/Apli/Letti). */
+const ESTADOS_PROD=['Pendiente logo','Pendiente visto bueno','Imprimiendo','Impreso','Sublimado'];
+const claseEstado=v=>'est-'+String(v||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]+/g,'-');
+function prodEstadoHtml(r){
+  const v=r.estadoProd||'';
+  return `<select class="prod-estado ${v?claseEstado(v):''}" title="Estado" onchange="prodSetEstado('${r.uid}',this.value)">
+    <option value="">Estado ▾</option>${ESTADOS_PROD.map(e=>`<option value="${e}" ${e===v?'selected':''}>${e}</option>`).join('')}</select>`;
+}
+function prodSetEstado(uid, v){
+  const r=PRODUCCION.rows.find(x=>x.uid===uid); if(!r) return;
+  r.estadoProd=v; prodMarcarSucio(uid); saveProduccion(); render();
+}
 function prodToggleFlag(uid, campo){
   const r=PRODUCCION.rows.find(x=>x.uid===uid); if(!r) return;
   r[campo]=!r[campo]; prodMarcarSucio(uid); saveProduccion(); render();
@@ -8910,7 +8932,7 @@ window.addEventListener('resize', ajustarAltoHeader);
 /* Auto-actualización: el teléfono a veces conserva una copia vieja de la app (caché del navegador)
    y entonces no conoce las hojas de OT nuevas. Se compara APP_BUILD con el de la versión publicada
    y, si difiere, se recarga una sola vez saltándose la caché. Se sube APP_BUILD en cada publicación. */
-const APP_BUILD='20261203-2';
+const APP_BUILD='20261204-1';
 async function appVerificarVersion(){
   // Con la app guardada (service worker), él mismo baja la versión publicada y avisa si cambió:
   // así no se descarga la página completa dos veces.
