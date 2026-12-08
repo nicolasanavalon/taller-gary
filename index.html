@@ -498,6 +498,8 @@
     .prod-info-actions .prod-estado{font-size:10.5px;padding:5px 6px}
     .prod-estado.est-pendiente-logo{background:#d4483d;border-color:#a8342b;color:#fff}
     .prod-estado.est-pendiente-visto-bueno{background:#e0a11b;border-color:#b07c0c;color:#fff}
+    .prod-estado.est-lista-para-imprimir{background:#7aa83a;border-color:#5a8226;color:#fff}
+    .prod-estado.est-armando{background:#8a5a2b;border-color:#6a421d;color:#fff}
     .prod-estado.est-imprimiendo{background:#2f6fd0;border-color:#2152a0;color:#fff}
     .prod-estado.est-impreso{background:#4b3fa8;border-color:#352b80;color:#fff}
     .prod-estado.est-sublimado{background:var(--teal);border-color:var(--teal-d);color:#fff}
@@ -8481,7 +8483,7 @@ function prodBuscar(v){
 function prodCambiarTab(t){ prodTab=t; render(); }
 function prodFiltrarStat(k){ prodStatFiltro=(prodStatFiltro===k? null : k); render(); }
 /* Estado de producción de cada bandera (lista desplegable junto a Subli/Apli/Letti). */
-const ESTADOS_PROD=['Pendiente logo','Pendiente visto bueno','Imprimiendo','Impreso','Sublimado'];
+const ESTADOS_PROD=['Pendiente logo','Pendiente visto bueno','Lista para imprimir','Imprimiendo','Impreso','Sublimado','Armando'];
 const claseEstado=v=>'est-'+String(v||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]+/g,'-');
 function prodEstadoHtml(r){
   const v=r.estadoProd||'';
@@ -8932,7 +8934,7 @@ window.addEventListener('resize', ajustarAltoHeader);
 /* Auto-actualización: el teléfono a veces conserva una copia vieja de la app (caché del navegador)
    y entonces no conoce las hojas de OT nuevas. Se compara APP_BUILD con el de la versión publicada
    y, si difiere, se recarga una sola vez saltándose la caché. Se sube APP_BUILD en cada publicación. */
-const APP_BUILD='20261204-1';
+const APP_BUILD='20261208-1';
 async function appVerificarVersion(){
   // Con la app guardada (service worker), él mismo baja la versión publicada y avisa si cambió:
   // así no se descarga la página completa dos veces.
