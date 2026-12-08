@@ -475,6 +475,10 @@
     .prod-item input:focus,.prod-item textarea.prod-ta:focus{border-color:var(--gold);background:#fff;outline:none}
     .prod-item textarea.prod-ta{resize:none;overflow-y:auto;height:34px;line-height:1.35;display:block}
     .prod-item textarea.prod-ta.compact{height:24px;padding:3px 6px}
+    .status-wrap{display:flex;gap:4px;align-items:flex-start}
+    .status-wrap textarea{flex:1;min-width:0}
+    .status-lista{flex:0 0 auto;width:34px;height:24px;border:1px solid var(--line);border-radius:7px;background:#fff;
+      color:var(--ink,#333);font-size:13px;padding:0 4px;-webkit-appearance:none;appearance:none;text-align:center;cursor:pointer}
     .prod-item textarea.prod-item-producto{height:auto;min-height:32px}
     /* Tamaño fijo e igual para todas las fotos (una foto muy vertical, como la de un
        asta, no debe quedar más grande que las demás). object-fit:cover recorta cada foto
@@ -7564,7 +7568,7 @@ function prodFilaHtml(r, sep){
     <td class="tiny"><button class="prod-toggle-mini ${r.aplicada?'on':''}" title="Apli" onclick="prodToggleFlag('${r.uid}','aplicada')">${r.aplicada?'✓':''}</button></td>
     <td>${prodEstadoHtml(r)}</td>
     <td><textarea class="prod-ta" rows="2" oninput="prodInput(this,'${r.uid}','obs')" style="width:150px">${esc(r.obs)}</textarea></td>
-    <td><textarea class="prod-ta" rows="2" oninput="prodInput(this,'${r.uid}','etapa')" style="width:130px" placeholder="Status">${esc(r.etapa)}</textarea></td>
+    <td><div class="status-wrap"><textarea class="prod-ta" rows="2" oninput="prodInput(this,'${r.uid}','etapa')" style="width:130px" placeholder="Status">${esc(r.etapa)}</textarea>${statusListaHtml(r)}</div></td>
     <td>${prodAnexoHtml(r)}</td>
     <td><div class="prod-row-actions">
       <button class="prod-mini ghost" title="Traspasar a Impresión" onclick="prodTraspasarASublim('${r.uid}','impresion')">🖨️</button>
@@ -7657,7 +7661,7 @@ function prodItemCardHtml(r, conOt){
     <!-- Bloque 2: observación + status, más apretado -->
     <div class="prod-block prod-block-notes">
       <textarea class="prod-ta compact" rows="1" oninput="prodInput(this,'${r.uid}','obs')" placeholder="Obs">${esc(r.obs)}</textarea>
-      <textarea class="prod-ta compact" rows="1" oninput="prodInput(this,'${r.uid}','etapa')" placeholder="Status">${esc(r.etapa)}</textarea>
+      <div class="status-wrap"><textarea class="prod-ta compact" rows="1" oninput="prodInput(this,'${r.uid}','etapa')" placeholder="Status (escribe o elige ▾)">${esc(r.etapa)}</textarea>${statusListaHtml(r)}</div>
     </div>
   </div>`;
 }
@@ -8426,6 +8430,19 @@ window.addEventListener('resize', ()=>{
   if(esMobileAhora!==prodUltimoEsMobile) render();
 });
 
+/* Status: el campo sigue siendo abierto (se escribe lo que sea) y al lado hay una lista ▾
+   con las opciones de siempre; elegir una la escribe en el campo. */
+const STATUS_OPC=['OK','Cortar','Armar','Armando','Comprando','Bordado'];
+function statusListaHtml(r){
+  return `<select class="status-lista" title="Elegir status" onchange="statusElegir(this,'${r.uid}')">
+    <option value="">▾</option><option value="__escribir">✏️ Escribir…</option>${STATUS_OPC.map(o=>`<option value="${o}">${o}</option>`).join('')}</select>`;
+}
+function statusElegir(sel, uid){
+  const ta=sel.parentNode.querySelector('textarea'); const v=sel.value; sel.value='';
+  if(!ta||!v) return;
+  if(v==='__escribir'){ ta.focus(); return; }
+  ta.value=v; prodInput(ta, uid, 'etapa');
+}
 function prodInput(el, uid, field){
   const r=PRODUCCION.rows.find(x=>x.uid===uid); if(!r) return;
   r[field]=el.value; prodMarcarSucio(uid); saveProduccion();
@@ -8934,7 +8951,7 @@ window.addEventListener('resize', ajustarAltoHeader);
 /* Auto-actualización: el teléfono a veces conserva una copia vieja de la app (caché del navegador)
    y entonces no conoce las hojas de OT nuevas. Se compara APP_BUILD con el de la versión publicada
    y, si difiere, se recarga una sola vez saltándose la caché. Se sube APP_BUILD en cada publicación. */
-const APP_BUILD='20261208-1';
+const APP_BUILD='20261208-2';
 async function appVerificarVersion(){
   // Con la app guardada (service worker), él mismo baja la versión publicada y avisa si cambió:
   // así no se descarga la página completa dos veces.
