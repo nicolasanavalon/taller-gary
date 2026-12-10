@@ -396,8 +396,6 @@
      760px). */
   @media all{
     .prod-list{display:flex;flex-direction:column;gap:14px;padding:10px}
-    @media(min-width:1100px){ .prod-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start} }
-    @media(min-width:1900px){ .prod-items{grid-template-columns:repeat(3,minmax(0,1fr))} }
     /* Cada tarjeta de OT (cabecera + sus productos) lleva un color propio de fondo —
        dorado (ot-a) o esmeralda (ot-b), alternando de una OT a la siguiente — para que se
        note de un vistazo que los productos de abajo pertenecen a la OT de arriba, y dónde
@@ -529,6 +527,20 @@
        que ese espacio a los costados es puro ancho perdido para las tarjetas. */
     main.prod-main{padding-left:8px;padding-right:8px}
     .prod-head,.prod-stats,.prod-toolbar,.prod-bulkbar{margin-left:4px;margin-right:4px}
+    /* Ventana ancha (computador): cada producto es UNA fila a todo el ancho — la info
+       (foto, producto, Subli/Apli/Letti/Estado, medida/tela/cant) a la izquierda y las
+       notas (Obs y Status) al lado derecho, en vez de una debajo de la otra. */
+    @media(min-width:1000px){
+      .prod-item{flex-direction:row;flex-wrap:wrap;align-items:stretch;gap:10px}
+      .prod-item .prod-item-ot-tag{flex:0 0 auto;align-self:flex-start;margin-bottom:0}
+      .prod-item .prod-item-ot-tag{width:100%;box-sizing:border-box}
+      .prod-item .prod-block-info{flex:1.5 1 0;min-width:0}
+      .prod-item .prod-block-notes{flex:1 1 0;min-width:0;justify-content:center;gap:6px;padding:7px 10px}
+      .prod-item .prod-block-notes textarea.prod-ta.compact{height:44px}
+      .prod-item .prod-block-notes .status-wrap textarea.prod-ta.compact{height:34px}
+      .prod-ot-head .prod-ot-comuna{flex:0 1 260px}
+      .prod-ot-head .prod-ot-cliente{flex:1 1 300px}
+    }
   }
   /* ---------- Vista para imprimir (Producción) ---------- */
   #prodPrintArea{display:none}
@@ -8954,7 +8966,7 @@ window.addEventListener('resize', ajustarAltoHeader);
 /* Auto-actualización: el teléfono a veces conserva una copia vieja de la app (caché del navegador)
    y entonces no conoce las hojas de OT nuevas. Se compara APP_BUILD con el de la versión publicada
    y, si difiere, se recarga una sola vez saltándose la caché. Se sube APP_BUILD en cada publicación. */
-const APP_BUILD='20261210-2';
+const APP_BUILD='20261210-3';
 async function appVerificarVersion(){
   // Con la app guardada (service worker), él mismo baja la versión publicada y avisa si cambió:
   // así no se descarga la página completa dos veces.
