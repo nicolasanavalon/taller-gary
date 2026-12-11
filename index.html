@@ -382,6 +382,11 @@
   .prod-mini.ok{background:linear-gradient(180deg,#2fb877,#1f9d63);color:#fff}
   .prod-mini.ghost{background:var(--gold-soft);color:var(--gold-d)}
   .prod-empty{text-align:center;color:var(--muted);padding:40px 20px;font-size:13px}
+  .anx-visor{position:fixed;inset:0;z-index:230;background:#3a3a3a;display:flex;flex-direction:column}
+  .anx-bar{display:flex;align-items:center;gap:10px;padding:8px 10px;padding-top:calc(env(safe-area-inset-top,0px) + 8px);background:#fff;border-bottom:1px solid var(--line)}
+  .anx-bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+  .anx-cuerpo{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10px);touch-action:pan-x pan-y pinch-zoom}
+  .anx-cuerpo img{display:block;width:100%;max-width:1100px;margin:0 auto 10px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.35)}
   .prod-lightbox{position:fixed;inset:0;background:rgba(20,15,5,.72);z-index:220;display:flex;align-items:center;justify-content:center;padding:24px}
   .prod-lightbox img{max-width:92vw;max-height:78vh;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
   .prod-table tr.grupo-sep td{border-top:3px solid var(--gold-d)}
@@ -8728,10 +8733,41 @@ async function prodObtenerDataUrlAnexo(a){
   if(!data.ok) throw new Error(data.error||'No se pudo traer el archivo.');
   return data.dataUrl;
 }
+/* Copias rápidas de los anexos (igual que las facturas de Platón): un proceso automático convierte cada
+   anexo (Excel, Word, PDF o foto) en imágenes JPG livianas y las deja en una nube rápida de GitHub.
+   Al abrir un anexo que ya tiene copia, se muestran esas imágenes al tiro, sin descargar nada. */
+const ANX_RAPIDO='https://raw.githubusercontent.com/nicolasanavalon/sii-dte/taller-anexos/';
+let ANX_IDX=null, ANX_IDX_T=0, ANX_IDX_P=null;
+function anexosRapidos(){
+  if(ANX_IDX && Date.now()-ANX_IDX_T<3*60000) return Promise.resolve(ANX_IDX);
+  if(ANX_IDX_P) return ANX_IDX_P;
+  ANX_IDX_P=fetch(ANX_RAPIDO+'indice.json?t='+Math.floor(Date.now()/60000),{cache:'no-store'})
+    .then(r=>r.ok?r.json():null).then(j=>{ if(j){ ANX_IDX=j; ANX_IDX_T=Date.now(); } return ANX_IDX; })
+    .catch(()=>ANX_IDX).finally(()=>{ ANX_IDX_P=null; });
+  return ANX_IDX_P;
+}
+setTimeout(anexosRapidos, 1500);
+function prodVerCopiaAnexo(a, imgs){
+  const bg=document.createElement('div'); bg.className='anx-visor';
+  bg.innerHTML=`<div class="anx-bar"><button class="btn ghost sm" id="axCerrar">✕ Cerrar</button><b>${esc(a.nombre||'Anexo')}</b>
+      <button class="btn ghost sm" id="axOriginal" title="Abrir el archivo original">⬇ Original</button></div>
+    <div class="anx-cuerpo">${imgs.map((n,i)=>`<img src="${ANX_RAPIDO+n}" alt="Página ${i+1}" ${i>1?'loading="lazy"':''}>`).join('')}</div>`;
+  document.body.appendChild(bg);
+  const cerrar=()=>bg.remove();
+  bg.querySelector('#axCerrar').onclick=cerrar;
+  bg.querySelector('#axOriginal').onclick=()=>{ cerrar(); prodVerAnexoOriginal(a); };
+}
 async function prodVerAnexo(uid, idx){
   const r=PRODUCCION.rows.find(x=>x.uid===uid); if(!r) return;
   const a=prodAnexosDe(r.ot)[idx]; if(!a) return;
   document.querySelector('.confirm-bg')?.remove();
+  if(a.tipo!=='hoja'){
+    const ix=await Promise.race([anexosRapidos(), new Promise(ok=>setTimeout(()=>ok(ANX_IDX),2500))]);
+    if(ix && ix[a.id] && ix[a.id].length){ prodVerCopiaAnexo(a, ix[a.id]); return; }
+  }
+  prodVerAnexoOriginal(a);
+}
+async function prodVerAnexoOriginal(a){
   if(a.tipo==='hoja'){
     const sheet = a.hoja || PXSHEET_ALL[a.ot||(a.id||'').replace('ot-','')];
     const bg=document.createElement('div'); bg.className='confirm-bg';
@@ -8966,7 +9002,7 @@ window.addEventListener('resize', ajustarAltoHeader);
 /* Auto-actualización: el teléfono a veces conserva una copia vieja de la app (caché del navegador)
    y entonces no conoce las hojas de OT nuevas. Se compara APP_BUILD con el de la versión publicada
    y, si difiere, se recarga una sola vez saltándose la caché. Se sube APP_BUILD en cada publicación. */
-const APP_BUILD='20261210-3';
+const APP_BUILD='20261211-1';
 async function appVerificarVersion(){
   // Con la app guardada (service worker), él mismo baja la versión publicada y avisa si cambió:
   // así no se descarga la página completa dos veces.
