@@ -19,10 +19,10 @@
  * PARA ACTUALIZAR (mismo link, no se pierde nada): pega el código nuevo encima, guarda, y en
  * Implementar → Administrar implementaciones → ✏️ → Versión: "Nueva versión" → Implementar.
  */
-const VERSION = 2;
+const VERSION = 3;
 
 const ARCHIVO = 'taller_gary_impresion.json';
-const MODELOS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite'];
+const MODELOS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite'];
 
 function instalar() {
   archivo_();
@@ -100,18 +100,32 @@ function ia_(b) {
     generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
   };
   let ultimo = '';
-  for (let i = 0; i < MODELOS.length; i++) {
-    const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODELOS[i] + ':generateContent?key=' + clave, {
+  const props = PropertiesService.getScriptProperties();
+  const guardado = props.getProperty('MODELO_OK');
+  const lista = (guardado ? [guardado] : []).concat(MODELOS);
+  // Si Google retiró esos modelos, busca solo los que tu clave tiene disponibles hoy.
+  try {
+    const lm = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=' + clave, { muteHttpExceptions: true });
+    if (lm.getResponseCode() === 200) {
+      (JSON.parse(lm.getContentText()).models || []).forEach(function (m) {
+        const n = String(m.name || '').replace('models/', '');
+        if (/flash/.test(n) && !/image|tts|live|audio|thinking|exp/.test(n) && (m.supportedGenerationMethods || []).indexOf('generateContent') >= 0 && lista.indexOf(n) < 0) lista.push(n);
+      });
+    }
+  } catch (err) {}
+  for (let i = 0; i < lista.length && i < 10; i++) {
+    const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + lista[i] + ':generateContent?key=' + clave, {
       method: 'post', contentType: 'application/json', payload: JSON.stringify(cuerpo), muteHttpExceptions: true
     });
     if (r.getResponseCode() === 200) {
       try {
         const j = JSON.parse(r.getContentText());
         const partes = (((j.candidates || [])[0] || {}).content || {}).parts || [];
-        return { texto: partes.map(function (p) { return p.text || ''; }).join(''), modelo: MODELOS[i] };
+        if (lista[i] !== guardado) props.setProperty('MODELO_OK', lista[i]);
+        return { texto: partes.map(function (p) { return p.text || ''; }).join(''), modelo: lista[i] };
       } catch (err) { ultimo = 'respuesta rara'; }
     } else {
-      ultimo = 'HTTP ' + r.getResponseCode();
+      ultimo = 'HTTP ' + r.getResponseCode() + ' (' + lista[i] + '): ' + r.getContentText().slice(0, 160);
     }
   }
   return { error: 'ia', detalle: ultimo };

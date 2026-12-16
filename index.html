@@ -1115,7 +1115,7 @@ async function impLeerNube(){
 function impPintarEstado(){
   const e=document.getElementById('impEstado'); if(!e) return;
   e.textContent = !impUrl() ? '💾 Guardado en este equipo (sin nube)' : impNubeOk===false ? '⚠️ Sin conexión con la nube · reintenta solo' : '☁️ Guardado en la nube';
-  if(impUrl() && impVerPuente===1) e.textContent+=' · ⚠️ actualiza el puente para hablarle (⚙️ Conexión)';
+  if(impUrl() && impVerPuente&&impVerPuente<3) e.textContent+=' · ⚠️ actualiza el puente para hablarle (⚙️ Conexión)';
 }
 setInterval(()=>{ if(current==='impresion' && !impSyncTimer) impLeerNube(); }, 30000);
 /* ---------- operaciones (las usa la IA y los botones) ---------- */
@@ -1268,7 +1268,7 @@ async function impDictar(txt, audio){
         texto:'ESTADO:\n'+JSON.stringify(impEstadoParaIA(impL()))+'\n\nINSTRUCCIÓN:\n'+(txt||'(viene en el AUDIO adjunto)')})});
     const j=await res.json();
     if(j.error==='falta_clave') throw new Error('falta la clave de Gemini en el puente (Propiedades del script → GEMINI_API_KEY)');
-    if(j.error) throw new Error('la IA no respondió ('+(j.detalle||j.error)+')');
+    if(j.error) throw new Error('la IA no respondió ('+(j.detalle||j.error)+')'+(impVerPuente<3?'. Actualiza el puente: ⚙️ Conexión → «Cómo actualizar el puente».':''));
     let o; try{ o=JSON.parse(String(j.texto||'').replace(/^```(json)?|```$/g,'').trim()); }catch(e){ throw new Error('la IA respondió algo que no entendí'); }
     const ops=Array.isArray(o.ops)?o.ops:[];
     let r={hechos:[],pdf:null};
@@ -1477,7 +1477,7 @@ function impConexion(){
     </ol>
     <button class="btn ghost sm" id="impCopiarGas">📋 Copiar código del puente</button>
     <label>URL del puente<input id="impUrlIn" value="${esc(impUrl())}" placeholder="https://script.google.com/macros/s/…/exec"></label>
-    <p class="imp-mut" id="impUrlEstado">${impUrl()?(impIA===false?'⚠️ Conectado, pero falta la clave de Gemini.':impVerPuente&&impVerPuente<2?'⚠️ Conectado, pero hay que actualizar el puente para que escuche audio (ver abajo).':impNubeOk?'✓ Conectado.':''):''}</p>
+    <p class="imp-mut" id="impUrlEstado">${impUrl()?(impIA===false?'⚠️ Conectado, pero falta la clave de Gemini.':impVerPuente&&impVerPuente<3?'⚠️ Conectado, pero hay que actualizar el puente (ver abajo).':impNubeOk?'✓ Conectado.':''):''}</p>
     ${impUrl()?`<p class="imp-mut"><b>Para el celular:</b> toca «📋 Copiar URL» aquí en el Mac; en el iPhone abre la app del taller → Impresión → ⚙️ Conexión, mantén apretada la casilla y toca <b>Pegar</b> (el Mac y el iPhone comparten el portapapeles). <button class="btn ghost sm" id="impCopiarUrl">📋 Copiar URL</button></p>`:''}
     <details><summary class="imp-mut">Cómo actualizar el puente (cuando la app lo pida)</summary><ol>
       <li>En script.google.com abre tu proyecto del puente. Borra todo el código y pega el nuevo (📋 Copiar código del puente). Guarda (💾).</li>
@@ -9745,7 +9745,7 @@ window.addEventListener('resize', ajustarAltoHeader);
 /* Auto-actualización: el teléfono a veces conserva una copia vieja de la app (caché del navegador)
    y entonces no conoce las hojas de OT nuevas. Se compara APP_BUILD con el de la versión publicada
    y, si difiere, se recarga una sola vez saltándose la caché. Se sube APP_BUILD en cada publicación. */
-const APP_BUILD='20261216-2';
+const APP_BUILD='20261216-3';
 async function appVerificarVersion(){
   // Con la app guardada (service worker), él mismo baja la versión publicada y avisa si cambió:
   // así no se descarga la página completa dos veces.
