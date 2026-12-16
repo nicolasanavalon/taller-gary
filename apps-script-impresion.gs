@@ -15,7 +15,11 @@
  *  4) Implementar → Nueva implementación → ⚙️ Aplicación web.
  *       Ejecutar como: Yo   ·   Quién tiene acceso: Cualquier usuario   →  Implementar.
  *  5) Copia la URL que termina en /exec y pégala en la app del taller, en Impresión → ⚙️ Conexión.
+ *
+ * PARA ACTUALIZAR (mismo link, no se pierde nada): pega el código nuevo encima, guarda, y en
+ * Implementar → Administrar implementaciones → ✏️ → Versión: "Nueva versión" → Implementar.
  */
+const VERSION = 2;
 
 const ARCHIVO = 'taller_gary_impresion.json';
 const MODELOS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite'];
@@ -48,6 +52,7 @@ function json_(o) {
 function doGet(e) {
   const d = leer_();
   d.ia = !!PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  d.version = VERSION;
   return json_(d);
 }
 
@@ -86,9 +91,12 @@ function fusionar_(d, n) {
 function ia_(b) {
   const clave = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
   if (!clave) return { error: 'falta_clave' };
+  // La página manda el texto y, si hablaste, el audio grabado (la IA lo escucha y lo transcribe ella misma).
+  const partes = [{ text: String(b.texto || '') }];
+  if (b.audio && b.audio.data) partes.push({ inlineData: { mimeType: String(b.audio.mime || 'audio/mp4'), data: String(b.audio.data) } });
   const cuerpo = {
     systemInstruction: { parts: [{ text: String(b.sistema || '') }] },
-    contents: [{ role: 'user', parts: [{ text: String(b.texto || '') }] }],
+    contents: [{ role: 'user', parts: partes }],
     generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
   };
   let ultimo = '';

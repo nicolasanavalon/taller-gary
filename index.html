@@ -68,7 +68,9 @@
   .imp-dictado textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:16px;resize:vertical;background:#fff}
   .imp-dict-acc{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
   .imp-ayuda{flex:1;font-size:12px;color:var(--muted);min-width:160px}
-  .imp-msg{margin-top:8px;font-size:14px;background:#fff;border-radius:10px;padding:8px 10px;border:1px solid var(--line)}
+  .imp-hablar{font-size:16px;padding:12px 18px} .imp-hablar.rec{background:linear-gradient(180deg,#e0584d,#c8322a);animation:impLatido 1.2s infinite}
+  @keyframes impLatido{50%{box-shadow:0 0 0 8px rgba(200,50,42,.18)}}
+  .imp-msg{white-space:pre-line;margin-top:8px;font-size:14px;background:#fff;border-radius:10px;padding:8px 10px;border:1px solid var(--line)}
   .imp-botones{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
   .imp-bloque{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
   .imp-btit{font-weight:700;color:#183a5a;font-size:15px;margin-bottom:8px;cursor:pointer}
@@ -955,7 +957,7 @@ const MODULES = [
    "volver al rollo de antes" es solo otro marcador del MISMO rollo (no se crea uno nuevo). */
 const IMP_KEY='taller_gary_impresion', IMP_URL_KEY='taller_gary_impresion_url';
 const IMP_TELAS=['BISTRECH','RASO','MICROPERFORADO'];
-let IMP=impCargar(), impHist=[], impMsg='', impPensando=false, impSyncTimer=null, impEnviando=false, impNubeOk=null, impIA=null;
+let impVerPuente=0, impGrab=null, IMP=impCargar(), impHist=[], impMsg='', impPensando=false, impSyncTimer=null, impEnviando=false, impNubeOk=null, impIA=null;
 function impCargar(){
   let d=null; try{ d=JSON.parse(localStorage.getItem(IMP_KEY)||'null'); }catch(e){}
   d=d||{}; d.listados=d.listados||{}; d.tiempos=d.tiempos||{}; d.actual=d.actual||null;
@@ -1089,6 +1091,7 @@ function impFusionar(rem){
     if(!a || (x.t||0)>(a.t||0)){ IMP[k][id]=x; cambio=true; }
   }));
   if(typeof rem.ia==='boolean') impIA=rem.ia;
+  if('version' in rem || 'ia' in rem) impVerPuente=rem.version||1;
   if(!impL()){ const ls=Object.values(IMP.listados).filter(x=>!x.borrado).sort((a,b)=>(b.t||0)-(a.t||0)); IMP.actual=ls[0]?ls[0].id:null; }
   impGuardarLocal(); return cambio;
 }
@@ -1112,6 +1115,7 @@ async function impLeerNube(){
 function impPintarEstado(){
   const e=document.getElementById('impEstado'); if(!e) return;
   e.textContent = !impUrl() ? '💾 Guardado en este equipo (sin nube)' : impNubeOk===false ? '⚠️ Sin conexión con la nube · reintenta solo' : '☁️ Guardado en la nube';
+  if(impUrl() && impVerPuente===1) e.textContent+=' · ⚠️ actualiza el puente para hablarle (⚙️ Conexión)';
 }
 setInterval(()=>{ if(current==='impresion' && !impSyncTimer) impLeerNube(); }, 30000);
 /* ---------- operaciones (las usa la IA y los botones) ---------- */
@@ -1195,7 +1199,8 @@ function impAplicar(ops){
 /* ---------- IA: lo que dictas → operaciones ---------- */
 const IMP_SISTEMA=`Eres el asistente del taller de banderas Gary (Chile). Llevas el "Listado de impresión" de sublimación.
 El usuario dicta en español de Chile, con pausas, repeticiones y correcciones ("no, mentira", "me equivoqué", "en vez de", "mejor ponle").
-Recibes el ESTADO actual (JSON) y la INSTRUCCIÓN. Responde SOLO un JSON: {"ops":[...], "respuesta":"confirmación breve en español", "pregunta":"" }.
+Recibes el ESTADO actual (JSON) y la INSTRUCCIÓN (texto escrito y/o un AUDIO grabado por el usuario).
+Si viene AUDIO: escúchalo con atención (español de Chile, ruido de taller, puede hablar rápido) y escribe fielmente lo que dijo en "transcripcion"; la instrucción es lo que dice el audio (más el texto, si hay). Responde SOLO un JSON: {"transcripcion":"", "ops":[...], "respuesta":"confirmación breve en español", "pregunta":"" }.
 Operaciones posibles (usa los id del ESTADO para referirte a filas, rollos, papeles, pérdidas y grupos):
 - {"op":"nuevo_listado","nombre":""}  ("partamos de cero", "listado nuevo")
 - {"op":"rollo","tipo":"BISTRECH|RASO|MICROPERFORADO|otro","metros":50,"reserva":null}  rollo de TELA nuevo. "V-stretch", "vía stretch", "B stretch", "bistrech" = BISTRECH.
@@ -1246,18 +1251,21 @@ function impSinIA(txt){
   if(/pdf/.test(t)) return [{op:'pdf',modo:/complet/.test(t)?'completo':'impresion'}];
   return null;
 }
-async function impDictar(txt){
-  txt=String(txt||'').trim(); if(!txt||impPensando) return;
+async function impDictar(txt, audio){
+  txt=String(txt||'').trim(); if((!txt&&!audio)||impPensando) return;
   const url=impUrl();
-  const simples=impSinIA(txt);
-  if(!url || simples && txt.length<30){
+  const simples=audio?null:impSinIA(txt);
+  if(audio && !url){ impMsg='⚠️ Para hablarle conecta primero el puente en ⚙️ Conexión.'; render(); return; }
+  if(audio && impVerPuente && impVerPuente<2){ impMsg='⚠️ Actualiza el código del puente de Google para que pueda escuchar audio (⚙️ Conexión → «Cómo actualizar el puente»).'; render(); return; }
+  if(!audio && (!url || simples && txt.length<30)){
     if(!simples){ impMsg='⚠️ Para entender dictados conecta la IA en ⚙️ Conexión. Mientras, usa los botones de abajo.'; render(); return; }
     impSnapshot(); const r=impAplicar(simples); impMsg='✓ '+(r.hechos.join(' · ')||'Listo'); render(); if(r.pdf) impPDF(r.pdf); return;
   }
   impPensando=true; impMsg='🧠 Entendiendo…'; render();
   try{
     const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body:JSON.stringify({accion:'ia', sistema:IMP_SISTEMA, texto:'ESTADO:\n'+JSON.stringify(impEstadoParaIA(impL()))+'\n\nINSTRUCCIÓN:\n'+txt})});
+      body:JSON.stringify({accion:'ia', sistema:IMP_SISTEMA, audio:audio||undefined,
+        texto:'ESTADO:\n'+JSON.stringify(impEstadoParaIA(impL()))+'\n\nINSTRUCCIÓN:\n'+(txt||'(viene en el AUDIO adjunto)')})});
     const j=await res.json();
     if(j.error==='falta_clave') throw new Error('falta la clave de Gemini en el puente (Propiedades del script → GEMINI_API_KEY)');
     if(j.error) throw new Error('la IA no respondió ('+(j.detalle||j.error)+')');
@@ -1265,11 +1273,33 @@ async function impDictar(txt){
     const ops=Array.isArray(o.ops)?o.ops:[];
     let r={hechos:[],pdf:null};
     if(ops.length){ impSnapshot(); r=impAplicar(ops); }
-    impMsg=(o.pregunta?'❓ '+o.pregunta+' ':'')+(o.respuesta?'✓ '+o.respuesta:(r.hechos.length?'✓ '+r.hechos.join(' · '):''));
+    impMsg=(audio&&o.transcripcion?'🗣️ «'+o.transcripcion+'»\n':'')+(o.pregunta?'❓ '+o.pregunta+' ':'')+(o.respuesta?'✓ '+o.respuesta:(r.hechos.length?'✓ '+r.hechos.join(' · '):''));
     const caja=document.getElementById('impTexto'); if(caja && ops.length) caja.value='';
     if(r.pdf) setTimeout(()=>impPDF(r.pdf),50);
-  }catch(e){ impMsg='⚠️ No pude: '+e.message+'. Tu texto sigue en la caja.'; }
+  }catch(e){ impMsg='⚠️ No pude: '+e.message+(audio?'. Vuelve a grabar.':'. Tu texto sigue en la caja.'); }
   impPensando=false; render();
+}
+/* ---------- grabar la voz: la IA escucha el audio (no el dictado del teclado) ---------- */
+async function impHablar(){
+  if(impGrab){ impGrab.rec.stop(); return; }
+  if(impPensando) return;
+  if(!navigator.mediaDevices||!window.MediaRecorder){ toast('Este navegador no deja grabar audio.','error'); return; }
+  let st; try{ st=await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch(e){ toast('Sin permiso para el micrófono. Actívalo en la configuración del navegador.','error'); return; }
+  const tipo=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  const rec=new MediaRecorder(st, tipo?{mimeType:tipo}:undefined), partes=[];
+  impGrab={rec, ini:Date.now(), st};
+  rec.ondataavailable=e=>{ if(e.data&&e.data.size) partes.push(e.data); };
+  rec.onstop=async()=>{
+    st.getTracks().forEach(t=>t.stop()); clearInterval(impGrab.tic); const dur=Date.now()-impGrab.ini; impGrab=null;
+    const blob=new Blob(partes,{type:(rec.mimeType||tipo||'audio/mp4').split(';')[0]});
+    if(dur<700||!blob.size){ impMsg='Grabación muy corta.'; render(); return; }
+    const b64=await new Promise(res=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+    const caja=document.getElementById('impTexto');
+    impDictar(caja?caja.value:'', {mime:blob.type||'audio/mp4', data:b64});
+  };
+  rec.start(); impMsg='🔴 Escuchando… habla tranquilo y aprieta ⏹ cuando termines.'; render();
+  impGrab.tic=setInterval(()=>{ const b=document.getElementById('impBtnHablar'); if(b&&impGrab) b.textContent='⏹ Listo ('+Math.round((Date.now()-impGrab.ini)/1000)+' s)'; },500);
 }
 /* ---------- pantalla ---------- */
 function impFilaHtml(it,ix){
@@ -1327,9 +1357,10 @@ function renderImpresion(){
     </div>
   </div>
   <div class="imp-dictado">
-    <textarea id="impTexto" rows="3" placeholder="Dicta o escribe: «Agrega la OT 1608, Ancud Wincha, dos banderas, 6,12 de largo por 1,35 de ancho»"></textarea>
+    <textarea id="impTexto" rows="2" placeholder="Habla con 🎙️ o escribe: «Agrega la OT 1608, Ancud Wincha, dos banderas, 6,12 de largo por 1,35 de ancho»"></textarea>
     <div class="imp-dict-acc">
-      <span class="imp-ayuda">🎤 Toca la caja y usa el micrófono del teclado</span>
+      <button class="btn imp-hablar${impGrab?' rec':''}" id="impBtnHablar" onclick="impHablar()" ${impPensando?'disabled':''}>${impGrab?'⏹ Listo':'🎙️ Hablar'}</button>
+      <span class="imp-ayuda">Aprieta 🎙️, habla normal y aprieta ⏹. La IA escucha tu voz. También puedes escribir.</span>
       <button class="btn ghost" onclick="if(impDeshacer()){impMsg='↶ Deshecho';render();}">↶ Deshacer</button>
       <button class="btn" onclick="impDictar(document.getElementById('impTexto').value)" ${impPensando?'disabled':''}>${impPensando?'Entendiendo…':'Enviar'}</button>
     </div>
@@ -1446,11 +1477,15 @@ function impConexion(){
     </ol>
     <button class="btn ghost sm" id="impCopiarGas">📋 Copiar código del puente</button>
     <label>URL del puente<input id="impUrlIn" value="${esc(impUrl())}" placeholder="https://script.google.com/macros/s/…/exec"></label>
-    <p class="imp-mut" id="impUrlEstado">${impUrl()?(impIA===false?'⚠️ Conectado, pero falta la clave de Gemini.':impNubeOk?'✓ Conectado.':''):''}</p>
-    ${impUrl()?`<p class="imp-mut">Para tu otro equipo: abre este mismo módulo ahí y pega la misma URL.</p>`:''}
+    <p class="imp-mut" id="impUrlEstado">${impUrl()?(impIA===false?'⚠️ Conectado, pero falta la clave de Gemini.':impVerPuente&&impVerPuente<2?'⚠️ Conectado, pero hay que actualizar el puente para que escuche audio (ver abajo).':impNubeOk?'✓ Conectado.':''):''}</p>
+    ${impUrl()?`<p class="imp-mut"><b>Para el celular:</b> toca «📋 Copiar URL» aquí en el Mac; en el iPhone abre la app del taller → Impresión → ⚙️ Conexión, mantén apretada la casilla y toca <b>Pegar</b> (el Mac y el iPhone comparten el portapapeles). <button class="btn ghost sm" id="impCopiarUrl">📋 Copiar URL</button></p>`:''}
+    <details><summary class="imp-mut">Cómo actualizar el puente (cuando la app lo pida)</summary><ol>
+      <li>En script.google.com abre tu proyecto del puente. Borra todo el código y pega el nuevo (📋 Copiar código del puente). Guarda (💾).</li>
+      <li><b>Implementar → Administrar implementaciones</b> → ✏️ (lápiz) → Versión: <b>Nueva versión</b> → <b>Implementar</b>. La URL sigue siendo la misma.</li></ol></details>
     <div class="imp-dlg-acc"><button class="btn ghost sm" id="impUrlCerrar">Cerrar</button><button class="btn sm" id="impUrlGuardar">Guardar</button></div></div>`;
   document.body.appendChild(bg);
   bg.querySelector('#impUrlCerrar').onclick=()=>bg.remove();
+  const cu=bg.querySelector('#impCopiarUrl'); if(cu) cu.onclick=async()=>{ try{ await navigator.clipboard.writeText(impUrl()); toast('URL copiada. Pégala en el iPhone.'); }catch(e){ toast('No se pudo copiar.','error'); } };
   bg.querySelector('#impCopiarGas').onclick=async()=>{
     try{ const t=await (await fetch('apps-script-impresion.gs',{cache:'no-store'})).text(); await navigator.clipboard.writeText(t); toast('Código copiado. Pégalo en script.google.com'); }
     catch(e){ toast('No se pudo copiar. Ábrelo en: nicolasanavalon.github.io/taller-gary/apps-script-impresion.gs','error'); }
@@ -9710,7 +9745,7 @@ window.addEventListener('resize', ajustarAltoHeader);
 /* Auto-actualización: el teléfono a veces conserva una copia vieja de la app (caché del navegador)
    y entonces no conoce las hojas de OT nuevas. Se compara APP_BUILD con el de la versión publicada
    y, si difiere, se recarga una sola vez saltándose la caché. Se sube APP_BUILD en cada publicación. */
-const APP_BUILD='20261216-1';
+const APP_BUILD='20261216-2';
 async function appVerificarVersion(){
   // Con la app guardada (service worker), él mismo baja la versión publicada y avisa si cambió:
   // así no se descarga la página completa dos veces.
