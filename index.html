@@ -57,6 +57,58 @@
   .lot-est{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
   .lot-est.vig{background:#fff1d6;color:#8a5a00}
   .lot-est.ent{background:#dff2e4;color:#256a3a}
+  /* ---------- Impresión ---------- */
+  .imp-cab{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;margin-bottom:12px}
+  .imp-cab h1{margin:0;font-family:Georgia,serif;font-size:24px}
+  .imp-sub-cab{color:var(--muted);margin-top:4px;display:flex;gap:6px;align-items:center}
+  .imp-estado{font-size:12px;color:var(--muted);margin-top:4px}
+  .imp-acc{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .imp-sel{padding:7px 8px;border-radius:10px;border:1px solid var(--gold-line);background:#fff;font:inherit;max-width:240px}
+  .imp-dictado{background:var(--glass-strong);border:1px solid var(--gold-line);border-radius:14px;padding:10px;margin-bottom:10px}
+  .imp-dictado textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:16px;resize:vertical;background:#fff}
+  .imp-dict-acc{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+  .imp-ayuda{flex:1;font-size:12px;color:var(--muted);min-width:160px}
+  .imp-msg{margin-top:8px;font-size:14px;background:#fff;border-radius:10px;padding:8px 10px;border:1px solid var(--line)}
+  .imp-botones{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .imp-bloque{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+  .imp-btit{font-weight:700;color:#183a5a;font-size:15px;margin-bottom:8px;cursor:pointer}
+  .imp-btit span{font-weight:600}
+  .imp-twrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .imp-tabla{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+  .imp-tabla th{background:#f0f3f6;color:#183a5a;font-size:12px;text-align:left;padding:7px 6px;white-space:nowrap}
+  .imp-tabla td{padding:8px 6px;border-top:1px solid #eef0f3;white-space:nowrap}
+  .imp-tabla td.imp-band{white-space:normal;min-width:110px}
+  .imp-tabla .num{text-align:right}
+  .imp-tabla tbody tr{cursor:pointer}
+  .imp-tabla tbody tr:hover td{background:#fafbfc}
+  .imp-sep td{text-align:center;font-weight:700;letter-spacing:.06em;background:#ececec!important;color:#444}
+  .imp-sub td{background:#f0f3f6!important;font-weight:700;color:#183a5a}
+  .imp-disp td{background:#e8f4ee!important;font-weight:700;color:#18764f}
+  .imp-hecho td{color:#8a9099;text-decoration:line-through}
+  .imp-vacio{color:var(--muted);text-align:center}
+  .imp-saldos{display:flex;gap:28px;margin-top:10px}
+  .imp-saldos small{display:block;font-size:11px;font-weight:700;color:#6b7480;letter-spacing:.03em}
+  .imp-saldos b{font-size:20px;color:#183a5a}
+  .imp-ok{color:#18764f!important} .imp-ojo{color:#b86e00!important} .imp-neg{color:#c8322a!important}
+  .imp-franja{text-align:center;font-weight:700;letter-spacing:.08em;background:#e8e8e8;color:#444;border-radius:10px;padding:7px;margin:0 0 10px;cursor:pointer}
+  .imp-total{color:var(--muted);font-size:13px;margin:4px 2px 12px}
+  .imp-h3{font-family:Georgia,serif;margin:16px 0 8px}
+  .imp-mut{color:var(--muted);font-weight:400}
+  .imp-papel,.imp-res{background:#fff;border-radius:12px;margin-bottom:10px}
+  .imp-vacio-grande{background:#fff;border:1px dashed var(--gold-line);border-radius:14px;padding:22px;text-align:center;color:var(--muted)}
+  .imp-dlg{max-width:420px;width:100%}
+  .imp-dlg h3{margin:0 0 10px;font-family:Georgia,serif}
+  .imp-dlg label{display:block;font-size:12px;color:var(--muted);margin:8px 0}
+  .imp-dlg input,.imp-dlg select{display:block;width:100%;margin-top:4px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+  .imp-dlg ol{padding-left:20px;line-height:1.5;font-size:13.5px}
+  .imp-dlg p{font-size:13.5px}
+  .imp-dlg-acc{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
+  @media (max-width:760px){
+    .imp-tabla{font-size:12.5px} .imp-tabla td,.imp-tabla th{padding:7px 3px} .imp-tabla th{font-size:11px}
+    .imp-tabla td.imp-band{min-width:0;word-break:break-word} .imp-bloque{padding:10px 8px}
+    .imp-res td:last-child,.imp-res th:last-child{display:none}
+    .imp-cab h1{font-size:20px} .imp-saldos b{font-size:18px}
+  }
   .pill{font-size:11px;color:var(--gold-d);background:var(--gold-soft);border:1px solid var(--gold-line);
     padding:5px 11px;border-radius:20px;font-weight:600}
 
@@ -874,6 +926,11 @@ const MODULES = [
       ['Historial editable','Cada registro se puede corregir o eliminar si hubo un error.'],
     ]},
 
+  { id:'impresion', nav:'Impresión', icon:'🎞️', stage:'4 · Producción',
+    title:'Control de Impresión',
+    desc:'Listado diario de impresión: rollos de tela y papel, metros usados y disponibles, PDF. Se le habla.',
+    status:'ready', intro:'', feats:[] },
+
   { id:'facturacion', nav:'Facturación y Pagos', icon:'🧾', stage:'5 · Facturación y pagos',
     title:'Facturación y Pagos',
     desc:'Emisión y recepción de facturas (DTE/SII) y control de cobros y pagos.',
@@ -888,6 +945,616 @@ const MODULES = [
       ['Flujo de caja','Ingresos y egresos del taller, con cada movimiento ligado a su orden / OC.'],
     ]},
 ];
+
+/* ============================ IMPRESIÓN / SUBLIMACIÓN ============================
+   Listados diarios de impresión: rollos de tela y de papel, la tabla de 6 columnas
+   (OT · Bandera · Medida · N° · Largo · Ancho), separadores BLANCO / CORTE, metros usados
+   y disponibles, control de papel y PDF. Se le puede "hablar": el texto dictado lo entiende
+   la IA (Gemini, por el puente de Google del módulo) y lo convierte en cambios a la tabla.
+   La secuencia manda: un marcador ROLLO/PAPEL dice desde dónde se usa ese rollo, así que
+   "volver al rollo de antes" es solo otro marcador del MISMO rollo (no se crea uno nuevo). */
+const IMP_KEY='taller_gary_impresion', IMP_URL_KEY='taller_gary_impresion_url';
+const IMP_TELAS=['BISTRECH','RASO','MICROPERFORADO'];
+let IMP=impCargar(), impHist=[], impMsg='', impPensando=false, impSyncTimer=null, impEnviando=false, impNubeOk=null, impIA=null;
+function impCargar(){
+  let d=null; try{ d=JSON.parse(localStorage.getItem(IMP_KEY)||'null'); }catch(e){}
+  d=d||{}; d.listados=d.listados||{}; d.tiempos=d.tiempos||{}; d.actual=d.actual||null;
+  return d;
+}
+function impUrl(){ try{ return localStorage.getItem(IMP_URL_KEY)||''; }catch(e){ return ''; } }
+function impGuardarLocal(){ try{ localStorage.setItem(IMP_KEY, JSON.stringify(IMP)); }catch(e){ console.warn(e); } }
+function impL(){ const l=IMP.listados[IMP.actual]; return l && !l.borrado ? l : null; }
+function impId(l,p){ l.seq=(l.seq||0)+1; return p+l.seq; }
+function impHoy(){ return typeof todayISO==='function' ? todayISO() : new Date().toISOString().slice(0,10); }
+function impNuevoListado(nombre){
+  const id='L'+Date.now().toString(36);
+  IMP.listados[id]={id, fecha:impHoy(), nombre:nombre||'', t:Date.now(), seq:0, rollos:[], papeles:[], items:[], grupos:[], perdidas:[]};
+  IMP.actual=id; return IMP.listados[id];
+}
+/* ---------- números en formato chileno ---------- */
+const impNum=v=>{ if(v===null||v===undefined||v==='') return null; if(typeof v==='number') return isFinite(v)?v:null;
+  const s=String(v).trim().replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'); const n=parseFloat(s); return isFinite(n)?n:null; };
+const impF=(n,d=2)=> n===null||n===undefined||!isFinite(n) ? '—' : Number(n).toLocaleString('es-CL',{minimumFractionDigits:d,maximumFractionDigits:d});
+const impR=n=>Math.round(n*1e6)/1e6;
+function impMedida(m){
+  if(!m) return '';
+  const p=String(m).replace(/\s*(x|X|×|\*|por)\s*/g,'×').split('×');
+  if(p.length===2 && impNum(p[0])!==null && impNum(p[1])!==null) return impF(impNum(p[0]))+'×'+impF(impNum(p[1]));
+  return String(m).trim();
+}
+function impTela(t){
+  const s=String(t||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Z]/g,'');
+  if(/^(BI|VI|B|V|VIA|BE)?S?T?RE?T?CH$|STRECH|STRETCH|ESTRECH/.test(s)) return 'BISTRECH';
+  if(/^RAS/.test(s)) return 'RASO';
+  if(/MICRO/.test(s)) return 'MICROPERFORADO';
+  return String(t||'').trim().toUpperCase();
+}
+/* ---------- cálculos ---------- */
+// Recorre la secuencia y asigna a cada impresión su rollo de tela y de papel (el último marcador antes de ella).
+function impRecorrer(l){
+  let rollo=null, papel=null; const out=[];
+  for(const it of l.items){
+    if(it.tipo==='ROLLO') rollo=it.rollo;
+    if(it.tipo==='PAPEL') papel=it.papel;
+    out.push({it, rollo, papel});
+  }
+  return out;
+}
+function impRollo(l,id){ return l.rollos.find(r=>r.id===id)||null; }
+function impPapel(l,id){ return l.papeles.find(p=>p.id===id)||null; }
+// Bloques para mostrar e imprimir: cada marcador ROLLO abre una tabla nueva. Los BLANCO/CORTE que van justo antes
+// de un cambio de rollo quedan como franja entre tablas; los demás, como fila dentro de la tabla.
+function impBloques(l){
+  const sec=impRecorrer(l), bloques=[], usado={};
+  let b=null, pend=[];
+  const cerrar=()=>{ if(b){ b.filas.push(...pend.map(x=>({sep:x}))); pend=[]; bloques.push(b); b=null; } };
+  const abrir=(rollo)=>{ const r=impRollo(l,rollo); b={tipo:'tabla', rollo, r, inicio:r?impR(r.metros-(usado[rollo]||0)):null, filas:[], n:0, largo:0}; };
+  sec.forEach((x,i)=>{
+    const it=x.it;
+    if(it.tipo==='ROLLO'){
+      const seps=pend; pend=[];
+      if(b){ bloques.push(b); b=null; }
+      seps.forEach(s=>bloques.push({tipo:'sep', sep:s}));
+      abrir(it.rollo); b.marca=it; return;
+    }
+    if(it.tipo==='BLANCO'||it.tipo==='CORTE'){ pend.push(it); return; }
+    if(it.tipo!=='IMP') return;
+    if(!b) abrir(x.rollo);
+    b.filas.push(...pend.map(s=>({sep:s}))); pend=[];
+    b.filas.push({it, papel:x.papel});
+    b.n+=impNum(it.n)||0; b.largo=impR(b.largo+(impNum(it.largo)||0));
+    if(x.rollo) usado[x.rollo]=impR((usado[x.rollo]||0)+(impNum(it.largo)||0));
+  });
+  if(b){ b.filas.push(...pend.map(s=>({sep:s}))); pend=[]; bloques.push(b); }
+  pend.forEach(s=>bloques.push({tipo:'sep', sep:s}));
+  // disponible al terminar cada tramo (acumulado del rollo físico)
+  const acum={};
+  bloques.forEach(bl=>{ if(bl.tipo!=='tabla'||!bl.rollo) return; acum[bl.rollo]=impR((acum[bl.rollo]||0)+bl.largo); bl.usadoTotal=acum[bl.rollo]; bl.disp=bl.r?impR(bl.r.metros-acum[bl.rollo]):null; });
+  return bloques;
+}
+function impResumenRollos(l){
+  const sec=impRecorrer(l), act=impRolloActual(l);
+  return l.rollos.map(r=>{
+    let usado=0,n=0; sec.forEach(x=>{ if(x.it.tipo==='IMP'&&x.rollo===r.id){ usado+=impNum(x.it.largo)||0; n+=impNum(x.it.n)||0; } });
+    usado=impR(usado); const disp=impR(r.metros-usado);
+    const estado=r.terminado||disp<=0.0001?'terminado':(act===r.id?'en uso':'disponible');
+    return {r, usado, disp, n, estado, bajoReserva: r.reserva!=null && disp<r.reserva};
+  });
+}
+function impRolloActual(l){ let a=null; l.items.forEach(it=>{ if(it.tipo==='ROLLO') a=it.rollo; }); return a; }
+function impPapelActual(l){ let a=null; l.items.forEach(it=>{ if(it.tipo==='PAPEL') a=it.papel; }); return a; }
+function impControlPapel(l){
+  const sec=impRecorrer(l);
+  const ids=new Set(sec.map(x=>x.papel).filter(Boolean)); l.papeles.forEach(p=>ids.add(p.id));
+  if(!ids.size && sec.some(x=>x.it.tipo==='IMP')) ids.add(null);
+  return [...ids].map(pid=>{
+    const p=pid?impPapel(l,pid):null, lineas=[];
+    (l.perdidas||[]).filter(x=>x.papel===pid).forEach(x=>lineas.push({concepto:x.concepto||'Pérdida', m:impNum(x.metros)||0, perdida:x}));
+    const vistos=new Set();
+    sec.forEach(x=>{
+      if(x.it.tipo!=='IMP'||x.papel!==pid) return;
+      const g=(l.grupos||[]).find(g=>g.ids.includes(x.it.id));
+      if(g){
+        if(vistos.has(g.id)) return; vistos.add(g.id);
+        const its=sec.filter(y=>y.it.tipo==='IMP'&&y.papel===pid&&g.ids.includes(y.it.id)).map(y=>y.it);
+        const n=its.reduce((a,i)=>a+(impNum(i.n)||0),0), m=impR(its.reduce((a,i)=>a+(impNum(i.largo)||0),0));
+        const nombre=g.nombre||[...new Set(its.map(i=>i.bandera||'?'))].join(' + ');
+        lineas.push({concepto:`${nombre} (${n} bandera${n===1?'':'s'})`, m, grupo:g});
+      } else {
+        const n=impNum(x.it.n)||0;
+        lineas.push({concepto:`${x.it.bandera||'(sin nombre)'} (${n} bandera${n===1?'':'s'})`, m:impNum(x.it.largo)||0, it:x.it});
+      }
+    });
+    const consumo=impR(lineas.reduce((a,x)=>a+x.m,0));
+    return {p, pid, lineas, consumo, disp: p&&p.metros!=null ? impR(p.metros-consumo) : null};
+  });
+}
+function impTotales(l){
+  const imps=l.items.filter(i=>i.tipo==='IMP');
+  return {n:imps.reduce((a,i)=>a+(impNum(i.n)||0),0), largo:impR(imps.reduce((a,i)=>a+(impNum(i.largo)||0),0)),
+    ots:[...new Set(imps.map(i=>String(i.ot||'').trim()).filter(Boolean))]};
+}
+/* ---------- guardar (equipo + nube) ---------- */
+function impTocar(l){ l.t=Date.now(); impGuardarLocal(); impProgramarNube(); }
+function impSnapshot(){ const l=impL(); if(!l) return; impHist.push({id:l.id, json:JSON.stringify(l)}); if(impHist.length>40) impHist.shift(); }
+function impDeshacer(){
+  const h=impHist.pop(); if(!h){ toast('No hay nada que deshacer.'); return false; }
+  IMP.listados[h.id]=JSON.parse(h.json); IMP.actual=h.id; impTocar(IMP.listados[h.id]); return true;
+}
+function impProgramarNube(){ if(!impUrl()) return; clearTimeout(impSyncTimer); impSyncTimer=setTimeout(impEnviarNube, 1200); }
+function impFusionar(rem){
+  if(!rem||!rem.listados) return false; let cambio=false;
+  ['listados','tiempos'].forEach(k=>Object.keys(rem[k]||{}).forEach(id=>{
+    const a=IMP[k][id], x=rem[k][id]; if(!x) return;
+    if(!a || (x.t||0)>(a.t||0)){ IMP[k][id]=x; cambio=true; }
+  }));
+  if(typeof rem.ia==='boolean') impIA=rem.ia;
+  if(!impL()){ const ls=Object.values(IMP.listados).filter(x=>!x.borrado).sort((a,b)=>(b.t||0)-(a.t||0)); IMP.actual=ls[0]?ls[0].id:null; }
+  impGuardarLocal(); return cambio;
+}
+async function impEnviarNube(){
+  const url=impUrl(); if(!url) return;
+  if(impEnviando){ impProgramarNube(); return; }
+  impEnviando=true;
+  try{
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({accion:'guardar', datos:{listados:IMP.listados, tiempos:IMP.tiempos}})});
+    const j=await r.json(); impNubeOk=true;
+    if(impFusionar(j) && current==='impresion') render();
+  }catch(e){ impNubeOk=false; console.warn('Impresión: no se pudo guardar en la nube', e); }
+  impEnviando=false; impPintarEstado();
+}
+async function impLeerNube(){
+  const url=impUrl(); if(!url||impEnviando||impSyncTimer&&0) return;
+  try{ const r=await fetch(url,{cache:'no-store'}); const j=await r.json(); impNubeOk=true; if(impFusionar(j) && current==='impresion') render(); }
+  catch(e){ impNubeOk=false; }
+  impPintarEstado();
+}
+function impPintarEstado(){
+  const e=document.getElementById('impEstado'); if(!e) return;
+  e.textContent = !impUrl() ? '💾 Guardado en este equipo (sin nube)' : impNubeOk===false ? '⚠️ Sin conexión con la nube · reintenta solo' : '☁️ Guardado en la nube';
+}
+setInterval(()=>{ if(current==='impresion' && !impSyncTimer) impLeerNube(); }, 30000);
+/* ---------- operaciones (las usa la IA y los botones) ---------- */
+function impBuscar(l,id){ return l.items.find(i=>i.id===id)||null; }
+function impInsertar(l,it,despues){
+  if(despues==='inicio'){ l.items.unshift(it); return; }
+  const i=despues?l.items.findIndex(x=>x.id===despues):-1;
+  if(i>=0) l.items.splice(i+1,0,it); else l.items.push(it);
+}
+function impAplicar(ops){
+  let l=impL(); const hechos=[]; let pdf=null;
+  for(const o of ops||[]){
+    const op=String(o.op||'');
+    if(op==='nuevo_listado'){ l=impNuevoListado(o.nombre||''); hechos.push('nuevo listado'); continue; }
+    if(op==='deshacer'){ if(impDeshacer()) { l=impL(); hechos.push('deshecho'); } continue; }
+    if(op==='pdf'){ pdf=o.modo||'impresion'; continue; }
+    if(!l) l=impNuevoListado('');
+    if(op==='rollo'){
+      const r={id:impId(l,'r'), tipo:impTela(o.tipo||'BISTRECH'), metros:impNum(o.metros)||0, reserva:impNum(o.reserva), obs:o.obs||'', terminado:false};
+      l.rollos.push(r); impInsertar(l,{id:impId(l,'i'), tipo:'ROLLO', rollo:r.id}, o.despues_de);
+      hechos.push(`rollo ${r.tipo} de ${impF(r.metros)} m`);
+    } else if(op==='volver_rollo'){
+      const r=impRollo(l,o.rollo_id); if(!r) continue;
+      impInsertar(l,{id:impId(l,'i'), tipo:'ROLLO', rollo:r.id}, o.despues_de); hechos.push(`de vuelta al ${r.tipo} (${r.id})`);
+    } else if(op==='editar_rollo'){
+      const r=impRollo(l,o.id); if(!r) continue; const c=o.campos||{};
+      if('tipo' in c) r.tipo=impTela(c.tipo); if('metros' in c) r.metros=impNum(c.metros)||0; if('reserva' in c) r.reserva=impNum(c.reserva);
+      if('terminado' in c) r.terminado=!!c.terminado; if('obs' in c) r.obs=c.obs||''; hechos.push(`rollo ${r.tipo} corregido`);
+    } else if(op==='papel'){
+      const p={id:impId(l,'p'), metros:impNum(o.metros)};
+      l.papeles.push(p); impInsertar(l,{id:impId(l,'i'), tipo:'PAPEL', papel:p.id}, o.despues_de);
+      if(impNum(o.perdida)) l.perdidas.push({id:impId(l,'d'), papel:p.id, concepto:'Pérdida inicial de entrada', metros:impNum(o.perdida)});
+      hechos.push(`papel ${p.metros!=null?impF(p.metros)+' m':'(sin metros)'}`);
+    } else if(op==='volver_papel'){
+      const p=impPapel(l,o.papel_id); if(!p) continue; impInsertar(l,{id:impId(l,'i'), tipo:'PAPEL', papel:p.id}, o.despues_de); hechos.push('de vuelta a ese papel');
+    } else if(op==='editar_papel'){
+      const p=impPapel(l,o.id); if(!p) continue; p.metros=impNum(o.metros); hechos.push('papel corregido');
+    } else if(op==='perdida'){
+      const pid=o.papel_id||impPapelActual(l)||null;
+      const viejo=o.reemplaza_id?(l.perdidas||[]).find(x=>x.id===o.reemplaza_id):null;
+      if(viejo){ viejo.metros=impNum(o.metros)||0; if(o.concepto) viejo.concepto=o.concepto; hechos.push(`pérdida corregida a ${impF(viejo.metros)} m`); }
+      else { l.perdidas.push({id:impId(l,'d'), papel:pid, concepto:o.concepto||'Pérdida de entrada y salida', metros:impNum(o.metros)||0}); hechos.push(`pérdida de ${impF(impNum(o.metros))} m`); }
+    } else if(op==='borrar_perdida'){
+      l.perdidas=(l.perdidas||[]).filter(x=>x.id!==o.id); hechos.push('pérdida quitada');
+    } else if(op==='agregar'){
+      let largo=impNum(o.largo); if(largo===null && impNum(o.largo_por_bandera)!==null) largo=impR(impNum(o.largo_por_bandera)*(impNum(o.n)||1));
+      const it={id:impId(l,'i'), tipo:'IMP', ot:String(o.ot==null?'':o.ot).trim()||'XXX', bandera:String(o.bandera||'').trim(), medida:impMedida(o.medida),
+        n:impNum(o.n), largo, ancho:impNum(o.ancho), estado:'programado', obs:o.obs||''};
+      if(!l.items.some(x=>x.tipo==='ROLLO') && !l.rollos.length){} // sin rollo: queda en "Sin rollo"
+      impInsertar(l,it,o.despues_de); hechos.push(`${it.ot} ${it.bandera}${it.n!=null?' ×'+impF(it.n,0):''}${largo!=null?' · '+impF(largo)+' m':''}`);
+    } else if(op==='separador'){
+      const t=String(o.tipo||'').toUpperCase()==='CORTE'?'CORTE':'BLANCO';
+      impInsertar(l,{id:impId(l,'i'), tipo:t, cambio:!!o.cambio_rollo}, o.despues_de); hechos.push(t+(o.cambio_rollo?' – cambio de rollo':''));
+    } else if(op==='editar'){
+      const it=impBuscar(l,o.id); if(!it) continue; const c=o.campos||{};
+      ['ot','bandera','obs','estado'].forEach(k=>{ if(k in c) it[k]=String(c[k]==null?'':c[k]).trim(); });
+      if('medida' in c) it.medida=impMedida(c.medida);
+      ['n','largo','ancho'].forEach(k=>{ if(k in c) it[k]=impNum(c[k]); });
+      if('largo_por_bandera' in c && impNum(c.largo_por_bandera)!==null) it.largo=impR(impNum(c.largo_por_bandera)*(impNum(it.n)||1));
+      if('cambio_rollo' in c) it.cambio=!!c.cambio_rollo;
+      hechos.push(it.tipo==='IMP'?`corregido ${it.ot} ${it.bandera}`:'separador corregido');
+    } else if(op==='borrar'){
+      const it=impBuscar(l,o.id); if(!it) continue; l.items=l.items.filter(x=>x!==it);
+      l.grupos=(l.grupos||[]).map(g=>({...g, ids:g.ids.filter(x=>x!==it.id)})).filter(g=>g.ids.length>1);
+      hechos.push(it.tipo==='IMP'?`borrado ${it.ot} ${it.bandera}`:'borrado '+it.tipo.toLowerCase());
+    } else if(op==='mover'){
+      const it=impBuscar(l,o.id); if(!it) continue; l.items=l.items.filter(x=>x!==it); impInsertar(l,it,o.despues_de||'inicio'); hechos.push('movido');
+    } else if(op==='agrupar'){
+      const ids=(o.ids||[]).filter(id=>impBuscar(l,id)); if(ids.length<2) continue;
+      l.grupos=(l.grupos||[]).map(g=>({...g, ids:g.ids.filter(x=>!ids.includes(x))})).filter(g=>g.ids.length>1);
+      l.grupos.push({id:impId(l,'g'), nombre:o.nombre||'', ids}); hechos.push('agrupado en el papel');
+    } else if(op==='desagrupar'){
+      l.grupos=(l.grupos||[]).filter(g=>g.id!==o.grupo_id); hechos.push('grupo deshecho');
+    } else if(op==='renombrar_listado'){
+      l.nombre=o.nombre||''; if(o.fecha) l.fecha=o.fecha; hechos.push('listado renombrado');
+    }
+  }
+  if(l) impTocar(l);
+  return {hechos, pdf};
+}
+/* ---------- IA: lo que dictas → operaciones ---------- */
+const IMP_SISTEMA=`Eres el asistente del taller de banderas Gary (Chile). Llevas el "Listado de impresión" de sublimación.
+El usuario dicta en español de Chile, con pausas, repeticiones y correcciones ("no, mentira", "me equivoqué", "en vez de", "mejor ponle").
+Recibes el ESTADO actual (JSON) y la INSTRUCCIÓN. Responde SOLO un JSON: {"ops":[...], "respuesta":"confirmación breve en español", "pregunta":"" }.
+Operaciones posibles (usa los id del ESTADO para referirte a filas, rollos, papeles, pérdidas y grupos):
+- {"op":"nuevo_listado","nombre":""}  ("partamos de cero", "listado nuevo")
+- {"op":"rollo","tipo":"BISTRECH|RASO|MICROPERFORADO|otro","metros":50,"reserva":null}  rollo de TELA nuevo. "V-stretch", "vía stretch", "B stretch", "bistrech" = BISTRECH.
+- {"op":"volver_rollo","rollo_id":"r1"}  volver a un rollo YA usado (no crear uno nuevo).
+- {"op":"editar_rollo","id":"r1","campos":{"metros":54,"tipo":"RASO","reserva":7,"terminado":true}}
+- {"op":"papel","metros":200,"perdida":1}  rollo de PAPEL de sublimación (metros null si no lo dice). "de entrada vamos a perder un metro" = perdida 1.
+- {"op":"volver_papel","papel_id":"p1"} · {"op":"editar_papel","id":"p1","metros":126}
+- {"op":"perdida","metros":2,"concepto":"Pérdida de entrada y salida","papel_id":null,"reemplaza_id":null}  "súmale/descuenta" = pérdida NUEVA; "corrige, son 4,5" / "en vez de 2 ponle 3" = reemplaza_id de la pérdida existente.
+- {"op":"borrar_perdida","id":"d1"}
+- {"op":"agregar","ot":"1608","bandera":"Ancud Wincha","medida":"3,00×2,00","n":2,"largo":6.12,"ancho":1.35,"largo_por_bandera":null,"despues_de":null}
+- {"op":"separador","tipo":"BLANCO|CORTE","cambio_rollo":false}
+- {"op":"editar","id":"i5","campos":{"n":3}}  (campos posibles: ot, bandera, medida, n, largo, ancho, largo_por_bandera, obs, estado)
+- {"op":"borrar","id":"i5"} · {"op":"mover","id":"i5","despues_de":"i2"|"inicio"}
+- {"op":"agrupar","ids":["i3","i4"],"nombre":"Apta + Peligro"}  agrupar SOLO en el control de papel. · {"op":"desagrupar","grupo_id":"g1"}
+- {"op":"renombrar_listado","nombre":"...","fecha":"AAAA-MM-DD"}
+- {"op":"pdf","modo":"impresion|completo"}  ("envíame/hazme el PDF"; "completo" si pide también papel y resúmenes)
+- {"op":"deshacer"}
+Reglas:
+1. Columnas: OT (4 dígitos; "dieciséis cero ocho" = 1608; puede ser "XXX" si no hay OT, o "1598/1606"), Bandera (respeta nombres y abreviaciones; aplica las correcciones: "Ancut, no, mentira, Ancud" = "Ancud"), Medida (de confección, "tres por dos" = "3,00×2,00"; si no la dice, ""), N° (cantidad), Largo (metros que ocupa en el rollo), Ancho (ancho efectivo en el rollo).
+2. "cuatro coma doce" = 4.12. Números en JSON con punto decimal.
+3. Si dice largo POR bandera ("cada una ocupa 1,67") usa largo_por_bandera (el sistema multiplica). Si dice largo TOTAL ("50 banderas, largo total 6,57"), usa largo y NO multipliques. Si no queda claro y dice "de largo X", es el largo total.
+4. NUNCA inventes datos que faltan: déjalos null o "" y menciónalo en "respuesta".
+5. "Pon un blanco" = separador BLANCO. "ponle corte" = CORTE. Solo "corte – cambio de rollo" lleva cambio_rollo true. BLANCO y CORTE no gastan tela ni papel.
+6. "Después viene la misma OT" = misma OT que la fila anterior. "Corrige el anterior" = la última fila IMP. Para corregir otra fila búscala por OT, nombre o posición.
+7. Cambia SOLO lo que se pide. Las filas nuevas van al final salvo que diga dónde ("después de", "antes de").
+8. Si la instrucción es solo una pregunta (ej. cuánto queda), no hagas ops y responde con el dato calculado del ESTADO.
+9. "respuesta": una línea corta, ej. "Agregué 1608 Ancud Centro ×2 · 6,12 m. Quedan 31,64 m de BISTRECH." Usa coma decimal.
+10. Si algo es ambiguo de verdad, no adivines: deja ops vacío y pon la duda en "pregunta".`;
+function impEstadoParaIA(l){
+  if(!l) return {listado:null};
+  const res=impResumenRollos(l), pap=impControlPapel(l);
+  return {
+    listado:{fecha:l.fecha, nombre:l.nombre, rollo_actual:impRolloActual(l), papel_actual:impPapelActual(l)},
+    rollos:res.map(x=>({id:x.r.id, tipo:x.r.tipo, metros:x.r.metros, usado:x.usado, disponible:x.disp, reserva:x.r.reserva, estado:x.estado})),
+    papeles:pap.map(x=>({id:x.pid, metros:x.p?x.p.metros:null, consumo:x.consumo, disponible:x.disp})),
+    perdidas:(l.perdidas||[]).map(x=>({id:x.id, papel:x.papel, concepto:x.concepto, metros:x.metros})),
+    grupos:(l.grupos||[]).map(g=>({id:g.id, nombre:g.nombre, ids:g.ids})),
+    secuencia:l.items.map(it=>it.tipo==='IMP'?{id:it.id, ot:it.ot, bandera:it.bandera, medida:it.medida, n:it.n, largo:it.largo, ancho:it.ancho}
+      : it.tipo==='ROLLO'?{id:it.id, marca:'ROLLO', rollo:it.rollo} : it.tipo==='PAPEL'?{id:it.id, marca:'PAPEL', papel:it.papel} : {id:it.id, marca:it.tipo, cambio_rollo:!!it.cambio})
+  };
+}
+// Sin IA conectada: se entienden las órdenes más simples.
+function impSinIA(txt){
+  const t=txt.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+  if(/^(pon|ponle|agrega|agregar)?\s*(un\s+)?blanco\.?$/.test(t)) return [{op:'separador',tipo:'BLANCO'}];
+  if(/corte/.test(t) && t.length<40) return [{op:'separador',tipo:'CORTE',cambio_rollo:/cambio de rollo/.test(t)}];
+  if(/^deshace|^deshaz/.test(t)) return [{op:'deshacer'}];
+  if(/pdf/.test(t)) return [{op:'pdf',modo:/complet/.test(t)?'completo':'impresion'}];
+  return null;
+}
+async function impDictar(txt){
+  txt=String(txt||'').trim(); if(!txt||impPensando) return;
+  const url=impUrl();
+  const simples=impSinIA(txt);
+  if(!url || simples && txt.length<30){
+    if(!simples){ impMsg='⚠️ Para entender dictados conecta la IA en ⚙️ Conexión. Mientras, usa los botones de abajo.'; render(); return; }
+    impSnapshot(); const r=impAplicar(simples); impMsg='✓ '+(r.hechos.join(' · ')||'Listo'); render(); if(r.pdf) impPDF(r.pdf); return;
+  }
+  impPensando=true; impMsg='🧠 Entendiendo…'; render();
+  try{
+    const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({accion:'ia', sistema:IMP_SISTEMA, texto:'ESTADO:\n'+JSON.stringify(impEstadoParaIA(impL()))+'\n\nINSTRUCCIÓN:\n'+txt})});
+    const j=await res.json();
+    if(j.error==='falta_clave') throw new Error('falta la clave de Gemini en el puente (Propiedades del script → GEMINI_API_KEY)');
+    if(j.error) throw new Error('la IA no respondió ('+(j.detalle||j.error)+')');
+    let o; try{ o=JSON.parse(String(j.texto||'').replace(/^```(json)?|```$/g,'').trim()); }catch(e){ throw new Error('la IA respondió algo que no entendí'); }
+    const ops=Array.isArray(o.ops)?o.ops:[];
+    let r={hechos:[],pdf:null};
+    if(ops.length){ impSnapshot(); r=impAplicar(ops); }
+    impMsg=(o.pregunta?'❓ '+o.pregunta+' ':'')+(o.respuesta?'✓ '+o.respuesta:(r.hechos.length?'✓ '+r.hechos.join(' · '):''));
+    const caja=document.getElementById('impTexto'); if(caja && ops.length) caja.value='';
+    if(r.pdf) setTimeout(()=>impPDF(r.pdf),50);
+  }catch(e){ impMsg='⚠️ No pude: '+e.message+'. Tu texto sigue en la caja.'; }
+  impPensando=false; render();
+}
+/* ---------- pantalla ---------- */
+function impFilaHtml(it,ix){
+  if(it.tipo==='BLANCO'||it.tipo==='CORTE') return `<tr class="imp-sep" onclick="impEditar('${it.id}')"><td colspan="6">${it.tipo}${it.cambio?' – CAMBIO DE ROLLO':''}</td></tr>`;
+  const falta=v=>v===null||v===undefined||v==='';
+  return `<tr onclick="impEditar('${it.id}')" class="${it.estado==='terminado'?'imp-hecho':''}">
+    <td>${esc(it.ot||'')}</td><td class="imp-band">${esc(it.bandera||'')}</td><td>${it.medida?esc(it.medida):'—'}</td>
+    <td class="num">${falta(it.n)?'—':impF(it.n,0)}</td><td class="num">${impF(it.largo)}</td><td class="num">${impF(it.ancho)}</td></tr>`;
+}
+function impBloqueHtml(b,l){
+  if(b.tipo==='sep') return `<div class="imp-franja" onclick="impEditar('${b.sep.id}')">${b.sep.tipo}${b.sep.cambio?' – CAMBIO DE ROLLO':''}</div>`;
+  const r=b.r, retoma=r && b.inicio!=null && Math.abs(b.inicio-r.metros)>0.0001;
+  const titulo=r?`${esc(r.tipo)} <span>| Rollo de tela: ${impF(r.metros)} m${retoma?` · se retoma con ${impF(b.inicio)} m`:''}</span>`:'Sin rollo de tela <span>| di «tengo un BISTRECH de 50 metros»</span>';
+  return `<div class="imp-bloque">
+    <div class="imp-btit"${b.marca?` onclick="impEditar('${b.marca.id}')"`:''}>${titulo}</div>
+    <div class="imp-twrap"><table class="imp-tabla"><thead><tr><th>OT</th><th>Bandera</th><th>Medida</th><th class="num">N°</th><th class="num">Largo</th><th class="num">Ancho</th></tr></thead>
+    <tbody>${b.filas.length?b.filas.map(f=>impFilaHtml(f.sep||f.it)).join(''):'<tr><td colspan="6" class="imp-vacio">Todavía no hay impresiones en este rollo.</td></tr>'}
+    <tr class="imp-sub"><td colspan="3">SUBTOTAL</td><td class="num">${impF(b.n,0)}</td><td class="num">${impF(b.largo)}</td><td></td></tr></tbody></table></div>
+    <div class="imp-saldos"><div><small>TELA UTILIZADA</small><b>${impF(b.largo)} m</b></div>${r?`<div><small>TELA DISPONIBLE</small><b class="${b.disp<0?'imp-neg':b.disp<(r.reserva??-1)?'imp-ojo':'imp-ok'}">${impF(b.disp)} m</b></div>`:''}</div>
+  </div>`;
+}
+function renderImpresion(){
+  if(!impL()){ const ls=Object.values(IMP.listados).filter(x=>!x.borrado).sort((a,b)=>(b.t||0)-(a.t||0)); IMP.actual=ls[0]?ls[0].id:null; }
+  const l=impL();
+  const ls=Object.values(IMP.listados).filter(x=>!x.borrado).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.t||0)-(a.t||0));
+  const fechaTxt=f=>{ try{ return new Date(f+'T12:00').toLocaleDateString('es-CL',{weekday:'short',day:'2-digit',month:'short',year:'numeric'}); }catch(e){ return f; } };
+  let cuerpo='';
+  if(!l){
+    cuerpo=`<div class="imp-vacio-grande">No hay listados todavía. Dicta «Partamos de cero, tengo un BISTRECH de 50 metros» o aprieta <b>＋ Nuevo listado</b>.</div>`;
+  } else {
+    const bl=impBloques(l), tot=impTotales(l), rs=impResumenRollos(l), pap=impControlPapel(l);
+    cuerpo=`${bl.length?bl.map(b=>impBloqueHtml(b,l)).join(''):'<div class="imp-vacio-grande">Listado vacío. Empieza diciendo qué rollo tienes.</div>'}
+      <div class="imp-total">${tot.ots.length?'OT '+esc(tot.ots.join(', '))+' · ':''}${impF(tot.n,0)} banderas · ${impF(tot.largo)} metros lineales de impresión</div>
+      ${rs.length?`<h3 class="imp-h3">Rollos de tela</h3><div class="imp-twrap"><table class="imp-tabla imp-res"><thead><tr><th>Rollo</th><th class="num">Inicial</th><th class="num">Usado</th><th class="num">Disponible</th><th class="num">Band.</th><th>Estado</th></tr></thead><tbody>
+        ${rs.map(x=>`<tr onclick="impEditarRollo('${x.r.id}')"><td><b>${esc(x.r.tipo)}</b>${x.r.obs?' · '+esc(x.r.obs):''}</td><td class="num">${impF(x.r.metros)}</td><td class="num">${impF(x.usado)}</td><td class="num"><b class="${x.disp<0?'imp-neg':x.bajoReserva?'imp-ojo':'imp-ok'}">${impF(x.disp)}</b>${x.r.reserva!=null?`<br><small>reserva ${impF(x.r.reserva)}</small>`:''}</td><td class="num">${impF(x.n,0)}</td><td>${x.estado}</td></tr>`).join('')}
+        </tbody></table></div>`:''}
+      <h3 class="imp-h3">Control de papel</h3>
+      ${pap.length?pap.map(x=>`<div class="imp-twrap"><table class="imp-tabla imp-papel"><thead><tr><th>Concepto${x.p?` <span class="imp-mut">· rollo ${esc(x.pid)}</span>`:''}</th><th class="num">Metros</th></tr></thead><tbody>
+        <tr${x.p?` onclick="impEditarPapel('${x.pid}')"`:''}><td>Papel inicial disponible</td><td class="num">${x.p&&x.p.metros!=null?impF(x.p.metros):'<span class="imp-mut">sin definir</span>'}</td></tr>
+        ${x.lineas.map(y=>`<tr${y.perdida?` onclick="impEditarPerdida('${y.perdida.id}')"`:y.grupo?` onclick="impEditarGrupo('${y.grupo.id}')"`:''}><td>${esc(y.concepto)}${y.grupo?' <span class="imp-mut">(grupo)</span>':''}</td><td class="num">-${impF(y.m)}</td></tr>`).join('')}
+        <tr class="imp-sub"><td>Consumo acumulado</td><td class="num">${impF(x.consumo)}</td></tr>
+        <tr class="imp-disp"><td>Papel disponible</td><td class="num">${x.disp!=null?impF(x.disp):'<span class="imp-mut">falta el metraje del rollo</span>'}</td></tr></tbody></table></div>`).join('')
+        :'<p class="imp-mut">Sin papel registrado. Di «tengo un rollo de papel de 200 metros y de entrada perdemos 1».</p>'}`;
+  }
+  return `<div class="backlink" onclick="go('inicio')">← Volver al inicio</div>
+  <div class="imp-cab">
+    <div><h1>🖨️ Control de Impresión</h1>
+      ${l?`<div class="imp-sub-cab">${esc(fechaTxt(l.fecha))}${l.nombre?' · '+esc(l.nombre):''} <button class="btn ghost sm" onclick="impRenombrar()">✏️</button></div>`:''}
+      <div class="imp-estado" id="impEstado"></div></div>
+    <div class="imp-acc">
+      <select onchange="impElegir(this.value)" class="imp-sel">${ls.map(x=>`<option value="${x.id}"${l&&x.id===l.id?' selected':''}>${esc(fechaTxt(x.fecha))}${x.nombre?' · '+esc(x.nombre):''}</option>`).join('')||'<option>—</option>'}</select>
+      <button class="btn ghost sm" onclick="impNuevo()">＋ Nuevo listado</button>
+      ${l?`<button class="btn ghost sm" onclick="impDuplicar()">⧉ Duplicar</button><button class="btn ghost sm" onclick="impBorrarListado()">🗑</button>`:''}
+      <button class="btn ghost sm" onclick="impConexion()">⚙️ Conexión</button>
+    </div>
+  </div>
+  <div class="imp-dictado">
+    <textarea id="impTexto" rows="3" placeholder="Dicta o escribe: «Agrega la OT 1608, Ancud Wincha, dos banderas, 6,12 de largo por 1,35 de ancho»"></textarea>
+    <div class="imp-dict-acc">
+      <span class="imp-ayuda">🎤 Toca la caja y usa el micrófono del teclado</span>
+      <button class="btn ghost" onclick="if(impDeshacer()){impMsg='↶ Deshecho';render();}">↶ Deshacer</button>
+      <button class="btn" onclick="impDictar(document.getElementById('impTexto').value)" ${impPensando?'disabled':''}>${impPensando?'Entendiendo…':'Enviar'}</button>
+    </div>
+    ${impMsg?`<div class="imp-msg">${esc(impMsg)}</div>`:''}
+  </div>
+  <div class="imp-botones">
+    <button class="btn ghost sm" onclick="impAgregarFila()">＋ Fila</button>
+    <button class="btn ghost sm" onclick="impRapido([{op:'separador',tipo:'BLANCO'}])">＋ BLANCO</button>
+    <button class="btn ghost sm" onclick="impRapido([{op:'separador',tipo:'CORTE'}])">＋ CORTE</button>
+    <button class="btn ghost sm" onclick="impAgregarRollo()">＋ Rollo de tela</button>
+    <button class="btn ghost sm" onclick="impAgregarPapel()">＋ Papel</button>
+    <button class="btn sm" onclick="impPDF('impresion')">📄 PDF</button>
+    <button class="btn ghost sm" onclick="impPDF('completo')">📄 PDF completo</button>
+    <button class="btn ghost sm" onclick="impExportar()">⬇ Respaldo</button>
+  </div>
+  ${cuerpo}`;
+}
+function bindImpresion(){
+  const t=document.getElementById('impTexto');
+  if(t){ t.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); impDictar(t.value); } }); }
+  impPintarEstado();
+}
+function impRapido(ops){ impSnapshot(); const r=impAplicar(ops); impMsg='✓ '+r.hechos.join(' · '); render(); }
+function impElegir(id){ IMP.actual=id; impGuardarLocal(); impMsg=''; render(); }
+function impNuevo(){ impSnapshot(); impNuevoListado(''); impTocar(impL()); impMsg='✓ Listado nuevo. Di qué rollo tienes.'; render(); }
+function impDuplicar(){
+  const l=impL(); if(!l) return; const c=JSON.parse(JSON.stringify(l)); c.id='L'+Date.now().toString(36); c.fecha=impHoy(); c.t=Date.now(); c.nombre=(l.nombre?l.nombre+' ':'')+'(copia)';
+  IMP.listados[c.id]=c; IMP.actual=c.id; impTocar(c); impMsg='✓ Duplicado para hoy.'; render();
+}
+function impBorrarListado(){
+  const l=impL(); if(!l) return;
+  confirmDialog('¿Borrar este listado completo?', ()=>{ impSnapshot(); IMP.listados[l.id]={id:l.id, borrado:true, t:Date.now()}; IMP.actual=null; impGuardarLocal(); impProgramarNube(); impMsg='Listado borrado (↶ Deshacer lo recupera).'; render(); }, 'Borrar');
+}
+/* ---------- diálogos de edición ---------- */
+function impDialogo(titulo, campos, botones){
+  const bg=document.createElement('div'); bg.className='confirm-bg';
+  bg.innerHTML=`<div class="confirm-box imp-dlg"><h3>${esc(titulo)}</h3>
+    ${campos.map(c=>`<label>${esc(c.l)}${c.tipo==='select'?`<select data-k="${c.k}">${c.ops.map(o=>`<option value="${esc(o[0])}"${o[0]===c.v?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`
+      :`<input data-k="${c.k}" value="${esc(c.v==null?'':c.v)}" ${c.num?'inputmode="decimal"':''} placeholder="${esc(c.ph||'')}">`}</label>`).join('')}
+    <div class="imp-dlg-acc">${botones.map((b,i)=>`<button class="btn ${b.cls||'ghost'} sm" data-b="${i}">${esc(b.t)}</button>`).join('')}</div></div>`;
+  document.body.appendChild(bg);
+  const valores=()=>{ const o={}; bg.querySelectorAll('[data-k]').forEach(x=>o[x.dataset.k]=x.value); return o; };
+  bg.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{ const b=botones[+x.dataset.b]; if(b.fn(valores())!==false) bg.remove(); });
+  bg.addEventListener('click',e=>{ if(e.target===bg) bg.remove(); });
+  const f=bg.querySelector('input'); if(f) setTimeout(()=>f.focus(),50);
+}
+function impEditar(id){
+  const l=impL(), it=l&&impBuscar(l,id); if(!it) return;
+  const mover=(dir)=>{ const i=l.items.indexOf(it), j=i+dir; if(j<0||j>=l.items.length) return; impSnapshot(); l.items.splice(i,1); l.items.splice(j,0,it); impTocar(l); render(); };
+  const base=[{t:'↑',fn:()=>{mover(-1);}},{t:'↓',fn:()=>{mover(1);}},{t:'Borrar',cls:'danger',fn:()=>{ impRapido([{op:'borrar',id}]); }}];
+  if(it.tipo==='ROLLO'){ const r=impRollo(l,it.rollo); impEditarRollo(it.rollo, [{t:'Quitar este tramo',cls:'danger',fn:()=>{ impRapido([{op:'borrar',id}]); }}]); return; }
+  if(it.tipo==='PAPEL'){ impEditarPapel(it.papel); return; }
+  if(it.tipo!=='IMP'){
+    impDialogo(it.tipo, [{k:'cambio', l:'¿Cambio de rollo?', tipo:'select', v:it.cambio?'1':'', ops:[['','No'],['1','Sí – CAMBIO DE ROLLO']]}],
+      [...base, {t:'Guardar',cls:'',fn:v=>{ impRapido([{op:'editar',id,campos:{cambio_rollo:!!v.cambio}}]); }}]); return;
+  }
+  impDialogo('Impresión', [
+    {k:'ot',l:'OT',v:it.ot},{k:'bandera',l:'Bandera',v:it.bandera},{k:'medida',l:'Medida',v:it.medida,ph:'3,00×2,00'},
+    {k:'n',l:'N°',v:it.n==null?'':impF(it.n,0),num:1},{k:'largo',l:'Largo (m)',v:it.largo==null?'':impF(it.largo),num:1},{k:'ancho',l:'Ancho (m)',v:it.ancho==null?'':impF(it.ancho),num:1},
+    {k:'estado',l:'Estado',tipo:'select',v:it.estado||'programado',ops:[['programado','Programado'],['imprimiendo','Imprimiendo'],['terminado','Terminado'],['cancelado','Cancelado']]},
+    {k:'obs',l:'Observaciones',v:it.obs}],
+    [...base, {t:'Guardar',cls:'',fn:v=>{ impRapido([{op:'editar',id,campos:v}]); }}]);
+}
+function impAgregarFila(){
+  impDialogo('Nueva impresión', [{k:'ot',l:'OT'},{k:'bandera',l:'Bandera'},{k:'medida',l:'Medida',ph:'3,00×2,00'},{k:'n',l:'N°',num:1},{k:'largo',l:'Largo total (m)',num:1},{k:'ancho',l:'Ancho (m)',num:1}],
+    [{t:'Cancelar',fn:()=>{}},{t:'Agregar',cls:'',fn:v=>{ impRapido([{op:'agregar',...v}]); }}]);
+}
+function impAgregarRollo(){
+  const l=impL(), usados=l?impResumenRollos(l).filter(x=>x.estado!=='terminado'):[];
+  impDialogo('Rollo de tela', [{k:'tipo',l:'Tela',tipo:'select',v:'BISTRECH',ops:IMP_TELAS.map(x=>[x,x])},{k:'metros',l:'Metros del rollo',num:1},{k:'reserva',l:'Reserva mínima (opcional)',num:1}],
+    [{t:'Cancelar',fn:()=>{}}, ...usados.map(x=>({t:`Volver a ${x.r.tipo} (${impF(x.disp)} m)`,fn:()=>{ impRapido([{op:'volver_rollo',rollo_id:x.r.id}]); }})),
+     {t:'Agregar rollo nuevo',cls:'',fn:v=>{ if(impNum(v.metros)===null){ toast('Falta los metros del rollo.','error'); return false; } impRapido([{op:'rollo',...v}]); }}]);
+}
+function impEditarRollo(id, extra){
+  const l=impL(), r=l&&impRollo(l,id); if(!r) return;
+  impDialogo('Rollo '+r.tipo, [{k:'tipo',l:'Tela',v:r.tipo},{k:'metros',l:'Metros iniciales',v:impF(r.metros),num:1},{k:'reserva',l:'Reserva mínima',v:r.reserva==null?'':impF(r.reserva),num:1},
+    {k:'terminado',l:'Estado',tipo:'select',v:r.terminado?'1':'',ops:[['','Disponible / en uso'],['1','Terminado']]},{k:'obs',l:'Observaciones',v:r.obs}],
+    [...(extra||[]),{t:'Cancelar',fn:()=>{}},{t:'Guardar',cls:'',fn:v=>{ impRapido([{op:'editar_rollo',id,campos:{...v, terminado:!!v.terminado}}]); }}]);
+}
+function impAgregarPapel(){
+  impDialogo('Rollo de papel', [{k:'metros',l:'Metros disponibles del rollo',num:1},{k:'perdida',l:'Pérdida inicial de entrada (m)',num:1}],
+    [{t:'Cancelar',fn:()=>{}},{t:'Agregar papel',cls:'',fn:v=>{ impRapido([{op:'papel',...v}]); }}]);
+}
+function impEditarPapel(id){
+  const l=impL(), p=l&&impPapel(l,id); if(!p) return;
+  impDialogo('Papel '+id, [{k:'metros',l:'Metros disponibles al inicio',v:p.metros==null?'':impF(p.metros),num:1},{k:'perdida',l:'Agregar pérdida (m)',num:1}],
+    [{t:'Cancelar',fn:()=>{}},{t:'Guardar',cls:'',fn:v=>{ const ops=[{op:'editar_papel',id,metros:v.metros}]; if(impNum(v.perdida)) ops.push({op:'perdida',papel_id:id,metros:v.perdida}); impRapido(ops); }}]);
+}
+function impEditarPerdida(id){
+  const l=impL(), d=l&&(l.perdidas||[]).find(x=>x.id===id); if(!d) return;
+  impDialogo('Pérdida de papel', [{k:'concepto',l:'Concepto',v:d.concepto},{k:'metros',l:'Metros',v:impF(d.metros),num:1}],
+    [{t:'Borrar',cls:'danger',fn:()=>{ impRapido([{op:'borrar_perdida',id}]); }},{t:'Cancelar',fn:()=>{}},{t:'Guardar',cls:'',fn:v=>{ impRapido([{op:'perdida',reemplaza_id:id,metros:v.metros,concepto:v.concepto}]); }}]);
+}
+function impEditarGrupo(id){
+  const l=impL(), g=l&&(l.grupos||[]).find(x=>x.id===id); if(!g) return;
+  impDialogo('Grupo en el control de papel', [{k:'nombre',l:'Nombre (vacío = nombres de las banderas)',v:g.nombre}],
+    [{t:'Separar',cls:'danger',fn:()=>{ impRapido([{op:'desagrupar',grupo_id:id}]); }},{t:'Cancelar',fn:()=>{}},{t:'Guardar',cls:'',fn:v=>{ impSnapshot(); g.nombre=v.nombre; impTocar(l); render(); }}]);
+}
+function impRenombrar(){
+  const l=impL(); if(!l) return;
+  impDialogo('Listado', [{k:'fecha',l:'Fecha (AAAA-MM-DD)',v:l.fecha},{k:'nombre',l:'Nombre de la jornada',v:l.nombre}],
+    [{t:'Cancelar',fn:()=>{}},{t:'Guardar',cls:'',fn:v=>{ impRapido([{op:'renombrar_listado',nombre:v.nombre,fecha:/^\d{4}-\d{2}-\d{2}$/.test(v.fecha)?v.fecha:l.fecha}]); }}]);
+}
+function impConexion(){
+  const bg=document.createElement('div'); bg.className='confirm-bg';
+  bg.innerHTML=`<div class="confirm-box wide imp-dlg"><h3>⚙️ Conexión: nube e IA</h3>
+    <p>Para guardar los listados en la nube (verlos en todos tus equipos) y para que entienda lo que dictas, se instala un "puente" en tu cuenta de Google. Es gratis y se hace una sola vez, en el computador:</p>
+    <ol>
+      <li>Abre <b>script.google.com</b> → <b>Nuevo proyecto</b>. Borra lo que trae y pega el código (botón de abajo).</li>
+      <li>Arriba elige la función <b>instalar</b> y aprieta <b>▶ Ejecutar</b>. Acepta los permisos (si dice "no verificada": Configuración avanzada → Ir al proyecto).</li>
+      <li>⚙️ <b>Configuración del proyecto</b> → abajo <b>Propiedades del script</b> → Agregar: nombre <b>GEMINI_API_KEY</b>, valor: tu clave de Gemini (la sacas en <b>aistudio.google.com/apikey</b>). La clave queda solo ahí.</li>
+      <li><b>Implementar → Nueva implementación</b> → ⚙️ <b>Aplicación web</b>. Ejecutar como: <b>Yo</b>. Acceso: <b>Cualquier usuario</b>. Implementar.</li>
+      <li>Copia la URL que termina en <b>/exec</b> y pégala aquí abajo.</li>
+    </ol>
+    <button class="btn ghost sm" id="impCopiarGas">📋 Copiar código del puente</button>
+    <label>URL del puente<input id="impUrlIn" value="${esc(impUrl())}" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <p class="imp-mut" id="impUrlEstado">${impUrl()?(impIA===false?'⚠️ Conectado, pero falta la clave de Gemini.':impNubeOk?'✓ Conectado.':''):''}</p>
+    ${impUrl()?`<p class="imp-mut">Para tu otro equipo: abre este mismo módulo ahí y pega la misma URL.</p>`:''}
+    <div class="imp-dlg-acc"><button class="btn ghost sm" id="impUrlCerrar">Cerrar</button><button class="btn sm" id="impUrlGuardar">Guardar</button></div></div>`;
+  document.body.appendChild(bg);
+  bg.querySelector('#impUrlCerrar').onclick=()=>bg.remove();
+  bg.querySelector('#impCopiarGas').onclick=async()=>{
+    try{ const t=await (await fetch('apps-script-impresion.gs',{cache:'no-store'})).text(); await navigator.clipboard.writeText(t); toast('Código copiado. Pégalo en script.google.com'); }
+    catch(e){ toast('No se pudo copiar. Ábrelo en: nicolasanavalon.github.io/taller-gary/apps-script-impresion.gs','error'); }
+  };
+  bg.querySelector('#impUrlGuardar').onclick=async()=>{
+    const u=bg.querySelector('#impUrlIn').value.trim(), est=bg.querySelector('#impUrlEstado');
+    if(u && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){ est.textContent='⚠️ La URL debe empezar con https://script.google.com/macros/s/ y terminar en /exec.'; return; }
+    if(!u){ try{ localStorage.removeItem(IMP_URL_KEY); }catch(e){} bg.remove(); render(); return; }
+    est.textContent='Probando…';
+    try{ const j=await (await fetch(u,{cache:'no-store'})).json(); if(!j||!j.listados) throw new Error('respuesta rara');
+      try{ localStorage.setItem(IMP_URL_KEY,u); }catch(e){}
+      impFusionar(j); impNubeOk=true; await impEnviarNube();
+      bg.remove(); impMsg=j.ia?'✓ Conectado: nube e IA listas. Prueba dictando.':'✓ Nube conectada. Falta la clave de Gemini (paso 3) para entender dictados.'; render();
+    }catch(e){ est.textContent='⚠️ No responde ('+e.message+'). Revisa que esté implementado como Aplicación web con acceso "Cualquier usuario".'; }
+  };
+}
+function impExportar(){
+  const blob=new Blob([JSON.stringify(IMP,null,1)],{type:'application/json'}), a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='impresion_respaldo_'+impHoy()+'.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+/* ---------- PDF (A4 vertical, como el que ya usa el taller) ---------- */
+let impJsPDF=null;
+function impCargarJsPDF(){
+  if(window.jspdf) return Promise.resolve(window.jspdf);
+  if(impJsPDF) return impJsPDF;
+  impJsPDF=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+    s.onload=()=>res(window.jspdf); s.onerror=()=>{ impJsPDF=null; rej(new Error('no se pudo cargar el generador de PDF')); }; document.head.appendChild(s); });
+  return impJsPDF;
+}
+async function impPDF(modo){
+  const l=impL(); if(!l){ toast('No hay listado.','error'); return; }
+  let lib; try{ lib=await impCargarJsPDF(); }catch(e){ toast(e.message,'error'); return; }
+  const doc=new lib.jsPDF({unit:'mm',format:'a4'}), W=210, H=297, M=14, AZ=[24,58,90], GR=[100,110,120], VE=[24,118,84];
+  const cols=[{t:'OT',x:M+3,w:22},{t:'Bandera',x:M+25,w:62},{t:'Medida',x:M+88,w:30},{t:'N°',x:M+112,w:12,r:1},{t:'Largo',x:M+136,w:16,r:1},{t:'Ancho',x:M+164,w:15,r:1}];
+  const fechaTxt=(()=>{ try{ return new Date(l.fecha+'T12:00').toLocaleDateString('es-CL',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase().replace('.',''); }catch(e){ return l.fecha; } })();
+  let y=0;
+  const cab=(primera)=>{ doc.setFillColor(...AZ); doc.rect(0,0,W,5,'F'); y=18;
+    if(primera){ doc.setFont('helvetica','bold'); doc.setFontSize(20); doc.setTextColor(...AZ); doc.text('LISTADO DE IMPRESIÓN',M,y); doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...GR); doc.text(fechaTxt+(l.nombre?' · '+l.nombre:''),W-M,y-2,{align:'right'}); y+=8; }
+    else y=14; };
+  const espacio=h=>{ if(y+h>H-16){ doc.addPage(); cab(false); return true; } return false; };
+  const txt=(s,x,yy,o)=>doc.text(String(s).replace(/−/g,'-'),x,yy,o);
+  const encabezadoTabla=()=>{ doc.setFillColor(240,243,246); doc.roundedRect(M,y,W-2*M,8,1.5,1.5,'F'); doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(...AZ);
+    cols.forEach(c=>txt(c.t, c.r?c.x+c.w:c.x, y+5.3, c.r?{align:'right'}:undefined)); y+=8; };
+  cab(true);
+  const bl=impBloques(l);
+  bl.forEach(b=>{
+    if(b.tipo==='sep'){ espacio(10); doc.setFillColor(232,232,232); doc.rect(M,y+1,W-2*M,7,'F'); doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(60,60,60); txt(b.sep.tipo+(b.sep.cambio?' – CAMBIO DE ROLLO':''),W/2,y+6,{align:'center'}); y+=11; return; }
+    espacio(30);
+    doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(...AZ);
+    const r=b.r, retoma=r && b.inicio!=null && Math.abs(b.inicio-r.metros)>0.0001;
+    txt(r?`${r.tipo}  |  Rollo de tela: ${impF(r.metros)} m${retoma?`  (se retoma con ${impF(b.inicio)} m)`:''}`:'Sin rollo de tela', M, y+4); y+=9;
+    encabezadoTabla();
+    doc.setFont('helvetica','normal'); doc.setFontSize(9.5);
+    b.filas.forEach((f,i)=>{
+      if(espacio(9)){ encabezadoTabla(); doc.setFont('helvetica','normal'); doc.setFontSize(9.5); }
+      const it=f.sep||f.it;
+      if(f.sep){ doc.setFillColor(236,236,236); doc.rect(M,y,W-2*M,7,'F'); doc.setFont('helvetica','bold'); doc.setTextColor(70,70,70); txt(it.tipo+(it.cambio?' – CAMBIO DE ROLLO':''),W/2,y+4.8,{align:'center'}); doc.setFont('helvetica','normal'); y+=7; return; }
+      if(i%2){ doc.setFillColor(249,250,251); doc.rect(M,y,W-2*M,9,'F'); }
+      doc.setTextColor(30,35,40);
+      const v=[it.ot||'', it.bandera||'', it.medida||'—', it.n==null?'—':impF(it.n,0), impF(it.largo), impF(it.ancho)];
+      cols.forEach((c,k)=>{ let s=String(v[k]); while(s.length>2 && doc.getTextWidth(s)>c.w+ (k===1?0:4)) s=s.slice(0,-2)+'…'; txt(s, c.r?c.x+c.w:c.x, y+5.8, c.r?{align:'right'}:undefined); });
+      y+=9;
+    });
+    espacio(26);
+    doc.setFillColor(240,243,246); doc.rect(M,y,W-2*M,9,'F'); doc.setFont('helvetica','bold'); doc.setTextColor(...AZ); doc.setFontSize(9.5);
+    txt('SUBTOTAL',M+3,y+5.8); txt(impF(b.n,0),cols[3].x+cols[3].w,y+5.8,{align:'right'}); txt(impF(b.largo),cols[4].x+cols[4].w,y+5.8,{align:'right'}); y+=15;
+    doc.setFontSize(8); doc.setTextColor(...GR); txt('TELA UTILIZADA',M,y); if(r) txt('TELA DISPONIBLE',M+70,y);
+    doc.setFontSize(16); doc.setTextColor(...AZ); txt(impF(b.largo)+' m',M,y+8); if(r){ doc.setTextColor(...(b.disp<0?[200,50,40]:VE)); txt(impF(b.disp)+' m',M+70,y+8); }
+    y+=16;
+  });
+  if(modo==='completo'){
+    const rs=impResumenRollos(l);
+    if(rs.length>1){
+      espacio(14+rs.length*8); doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(...AZ); txt('ROLLOS DE TELA',M,y+4); y+=8;
+      doc.setFontSize(9); rs.forEach(x=>{ doc.setFont('helvetica','normal'); doc.setTextColor(30,35,40); txt(`${x.r.tipo} · ${impF(x.r.metros)} m`,M+3,y+5); txt(`usado ${impF(x.usado)} · disponible ${impF(x.disp)} m · ${x.estado}`,W-M-3,y+5,{align:'right'}); y+=8; });
+      y+=4;
+    }
+    impControlPapel(l).forEach(x=>{
+      espacio(30+x.lineas.length*8);
+      doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(...AZ);
+      txt('CONTROL DE PAPEL'+(x.p&&x.p.metros!=null?`  |  Rollo disponible: ${impF(x.p.metros)} m`:''),M,y+4); y+=9;
+      doc.setFillColor(240,243,246); doc.roundedRect(M,y,W-2*M,8,1.5,1.5,'F'); doc.setFontSize(8.5); txt('Concepto',M+3,y+5.3); txt('Metros',W-M-3,y+5.3,{align:'right'}); y+=8;
+      const fila=(a,b,neg,estilo)=>{ espacio(9); if(estilo==='sub'){ doc.setFillColor(240,243,246); doc.rect(M,y,W-2*M,9,'F'); } if(estilo==='disp'){ doc.setFillColor(232,244,238); doc.rect(M,y,W-2*M,9,'F'); }
+        doc.setFont('helvetica',estilo?'bold':'normal'); doc.setFontSize(9.5); doc.setTextColor(...(estilo==='disp'?VE:[30,35,40])); txt(a,M+3,y+5.8); txt(b,W-M-3,y+5.8,{align:'right'});
+        if(!estilo){ doc.setDrawColor(228,231,235); doc.line(M,y+9,W-M,y+9); } y+=9; };
+      fila('Papel inicial disponible', x.p&&x.p.metros!=null?impF(x.p.metros):'sin definir');
+      x.lineas.forEach(z=>fila(z.concepto,'-'+impF(z.m)));
+      fila('Consumo acumulado',impF(x.consumo),0,'sub');
+      fila('Papel disponible',x.disp!=null?impF(x.disp):'—',0,'disp');
+      y+=6;
+    });
+  }
+  const tot=impTotales(l), pages=doc.getNumberOfPages();
+  for(let p=1;p<=pages;p++){ doc.setPage(p); doc.setDrawColor(225,228,232); doc.line(M,H-12,W-M,H-12); doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(...GR);
+    txt(`${tot.ots.length?'OT '+tot.ots.join(', ')+'  •  ':''}${impF(tot.n,0)} banderas  •  ${impF(tot.largo)} metros lineales de impresión`,M,H-7);
+    if(pages>1) txt(`${p}/${pages}`,W-M,H-7,{align:'right'}); }
+  const tela=[...new Set(bl.filter(b=>b.r).map(b=>b.r.tipo.toLowerCase()))].join('_')||'listado';
+  const nombre=`listado_impresion_${tela}_${l.fecha}.pdf`;
+  const blob=doc.output('blob'), file=new File([blob],nombre,{type:'application/pdf'});
+  if(navigator.canShare && navigator.canShare({files:[file]}) && /iPhone|iPad|Android/i.test(navigator.userAgent)){
+    try{ await navigator.share({files:[file], title:nombre}); return; }catch(e){ if(e.name==='AbortError') return; }
+  }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),8000);
+}
 
 /* ============================ NAVEGACIÓN ============================ */
 let current='inicio';
@@ -956,6 +1623,7 @@ function render(){
     else bindCostosForm2();
   }
   if(current==='mercado') bindMercadoForm();
+  if(current==='impresion'){ bindImpresion(); if(!window.__impLeido){ window.__impLeido=1; impLeerNube(); } }
   if(current==='produccion'){
     bindProduccion();
     const wrapDespues=document.querySelector('.prod-table-wrap');
@@ -5219,6 +5887,7 @@ function renderMercado(m){
 const MODULOS_GARY=[
   {id:'produccion', nombre:'Órdenes de trabajo', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h3"/></svg>'},
   {id:'operarios', nombre:'Producción operarios', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18.5 14.5A6.5 6.5 0 0 1 21.5 20"/></svg>'},
+  {id:'impresion', nombre:'Impresión', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>'},
 ];
 function pintarModulosGary(){
   const l=document.getElementById('modsLista'); if(!l) return;
@@ -5237,6 +5906,7 @@ function renderModule(m){
   if(m.id==='produccion'){ return renderProduccion(m); }
   if(m.id==='operarios'){ return renderOperarios(); }
   if(m.id==='sublimacion'){ return renderSublimacion(m); }
+  if(m.id==='impresion'){ return renderImpresion(); }
   if(m.id==='costos'){ return renderCostos(m); }
   if(m.id==='costos2'){ return renderCostos2(m); }
   if(m.id==='mercado'){ return renderMercado(m); }
@@ -9040,7 +9710,7 @@ window.addEventListener('resize', ajustarAltoHeader);
 /* Auto-actualización: el teléfono a veces conserva una copia vieja de la app (caché del navegador)
    y entonces no conoce las hojas de OT nuevas. Se compara APP_BUILD con el de la versión publicada
    y, si difiere, se recarga una sola vez saltándose la caché. Se sube APP_BUILD en cada publicación. */
-const APP_BUILD='20261213-1';
+const APP_BUILD='20261216-1';
 async function appVerificarVersion(){
   // Con la app guardada (service worker), él mismo baja la versión publicada y avisa si cambió:
   // así no se descarga la página completa dos veces.

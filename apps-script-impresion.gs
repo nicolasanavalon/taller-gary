@@ -1,0 +1,110 @@
+/*
+ * Taller Gary — "puente" del módulo Impresión / Sublimación.
+ * Hace dos cosas:
+ *  1) Guarda en tu Google Drive los listados de impresión (archivo taller_gary_impresion.json),
+ *     para verlos igual en el iPhone, el iPad y el Mac.
+ *  2) Entiende lo que dictas, usando la IA gratis de Google (Gemini). La clave de Gemini
+ *     queda guardada SOLO aquí, en las propiedades de este script (nunca en la página).
+ *
+ * CÓMO INSTALARLO (una sola vez, en el computador):
+ *  1) Abre https://script.google.com y crea un proyecto nuevo. Borra lo que trae y pega este archivo completo.
+ *  2) Arriba elige la función "instalar" y aprieta ▶ Ejecutar. Acepta los permisos
+ *     (si dice "app no verificada": Configuración avanzada → Ir al proyecto).
+ *  3) ⚙️ Configuración del proyecto → al final "Propiedades del script" → Agregar propiedad:
+ *       Propiedad: GEMINI_API_KEY     Valor: tu clave de Gemini (aistudio.google.com/apikey)
+ *  4) Implementar → Nueva implementación → ⚙️ Aplicación web.
+ *       Ejecutar como: Yo   ·   Quién tiene acceso: Cualquier usuario   →  Implementar.
+ *  5) Copia la URL que termina en /exec y pégala en la app del taller, en Impresión → ⚙️ Conexión.
+ */
+
+const ARCHIVO = 'taller_gary_impresion.json';
+const MODELOS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite'];
+
+function instalar() {
+  archivo_();
+  Logger.log('Listo. Ahora agrega GEMINI_API_KEY en Propiedades del script e implementa como Aplicación web.');
+}
+
+function archivo_() {
+  const it = DriveApp.getFilesByName(ARCHIVO);
+  if (it.hasNext()) return it.next();
+  return DriveApp.createFile(ARCHIVO, JSON.stringify({ listados: {}, tiempos: {} }), 'application/json');
+}
+
+function leer_() {
+  try {
+    const d = JSON.parse(archivo_().getBlob().getDataAsString() || '{}');
+    d.listados = d.listados || {}; d.tiempos = d.tiempos || {};
+    return d;
+  } catch (e) {
+    return { listados: {}, tiempos: {} };
+  }
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  const d = leer_();
+  d.ia = !!PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  return json_(d);
+}
+
+function doPost(e) {
+  let b = {};
+  try { b = JSON.parse((e.postData && e.postData.contents) || '{}'); } catch (err) { return json_({ error: 'json' }); }
+  if (b.accion === 'ia') return json_(ia_(b));
+  if (b.accion === 'guardar') {
+    const lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try {
+      const d = leer_();
+      fusionar_(d, b.datos || {});
+      archivo_().setContent(JSON.stringify(d));
+      d.ia = !!PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+      return json_(d);
+    } finally {
+      lock.releaseLock();
+    }
+  }
+  return json_({ error: 'accion' });
+}
+
+// Cada listado (y cada medición de tiempo) se queda con su versión más nueva (campo t).
+function fusionar_(d, n) {
+  ['listados', 'tiempos'].forEach(function (k) {
+    const src = n[k] || {};
+    Object.keys(src).forEach(function (id) {
+      const a = d[k][id], x = src[id];
+      if (!x) return;
+      if (!a || (x.t || 0) >= (a.t || 0)) d[k][id] = x;
+    });
+  });
+}
+
+function ia_(b) {
+  const clave = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  if (!clave) return { error: 'falta_clave' };
+  const cuerpo = {
+    systemInstruction: { parts: [{ text: String(b.sistema || '') }] },
+    contents: [{ role: 'user', parts: [{ text: String(b.texto || '') }] }],
+    generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
+  };
+  let ultimo = '';
+  for (let i = 0; i < MODELOS.length; i++) {
+    const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + MODELOS[i] + ':generateContent?key=' + clave, {
+      method: 'post', contentType: 'application/json', payload: JSON.stringify(cuerpo), muteHttpExceptions: true
+    });
+    if (r.getResponseCode() === 200) {
+      try {
+        const j = JSON.parse(r.getContentText());
+        const partes = (((j.candidates || [])[0] || {}).content || {}).parts || [];
+        return { texto: partes.map(function (p) { return p.text || ''; }).join(''), modelo: MODELOS[i] };
+      } catch (err) { ultimo = 'respuesta rara'; }
+    } else {
+      ultimo = 'HTTP ' + r.getResponseCode();
+    }
+  }
+  return { error: 'ia', detalle: ultimo };
+}
