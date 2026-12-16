@@ -84,6 +84,7 @@
   .imp-tabla .imp-x{width:30px;padding:0 0 0 4px!important;text-align:right}
   .imp-tabla .imp-x button{border:1px solid #e6d3d3;background:#fff;color:#b23b3b;border-radius:8px;width:28px;height:28px;font-size:14px;line-height:1;cursor:pointer;padding:0}
   .imp-tip{font-size:11.5px;margin:4px 2px 0}
+  .imp-btit{cursor:pointer} .imp-lapiz{font-size:13px;opacity:.55}
   .imp-tabla tbody tr{cursor:pointer}
   .imp-tabla tbody tr:hover td{background:#fafbfc}
   .imp-sep td{text-align:center;font-weight:700;letter-spacing:.06em;background:#ececec!important;color:#444}
@@ -1315,9 +1316,9 @@ function impFilaHtml(it,ix){
 function impBloqueHtml(b,l){
   if(b.tipo==='sep') return `<div class="imp-franja" onclick="impEditar('${b.sep.id}')">${b.sep.tipo}${b.sep.cambio?' – CAMBIO DE ROLLO':''}</div>`;
   const r=b.r, retoma=r && b.inicio!=null && Math.abs(b.inicio-r.metros)>0.0001;
-  const titulo=r?`${esc(r.tipo)} <span>| Rollo de tela: ${impF(r.metros)} m${retoma?` · se retoma con ${impF(b.inicio)} m`:''}</span>`:'Sin rollo de tela <span>| di «tengo un BISTRECH de 50 metros»</span>';
+  const titulo=r?`${esc(r.tipo)} <span>| Rollo de tela: ${impF(r.metros)} m${retoma?` · se retoma con ${impF(b.inicio)} m`:''}</span>`:'Sin rollo de tela <span>| toca aquí para elegir el rollo</span>';
   return `<div class="imp-bloque">
-    <div class="imp-btit"${b.marca?` onclick="impEditar('${b.marca.id}')"`:''}>${titulo}</div>
+    <div class="imp-btit" onclick="${b.marca?`impEditar('${b.marca.id}')`:'impAsignarRollo()'}">${titulo} <span class="imp-lapiz">✏️</span></div>
     <div class="imp-twrap"><table class="imp-tabla"><thead><tr><th>OT</th><th>Bandera</th><th>Medida</th><th class="num">N°</th><th class="num">Largo</th><th class="num">Ancho</th><th class="imp-x"></th></tr></thead>
     <tbody>${b.filas.length?b.filas.map(f=>impFilaHtml(f.sep||f.it)).join(''):'<tr><td colspan="7" class="imp-vacio">Todavía no hay impresiones en este rollo.</td></tr>'}
     <tr class="imp-sub"><td colspan="3">SUBTOTAL</td><td class="num">${impF(b.n,0)}</td><td class="num">${impF(b.largo)}</td><td></td><td></td></tr></tbody></table></div>
@@ -1377,7 +1378,6 @@ function renderImpresion(){
     <button class="btn ghost sm" onclick="impAgregarRollo()">＋ Rollo de tela</button>
     <button class="btn ghost sm" onclick="impAgregarPapel()">＋ Papel</button>
     <button class="btn sm" onclick="impPDF('impresion')">📄 PDF</button>
-    <button class="btn ghost sm" onclick="impPDF('completo')">📄 PDF completo</button>
     <button class="btn ghost sm" onclick="impExportar()">⬇ Respaldo</button>
   </div>
   ${cuerpo}`;
@@ -1410,6 +1410,18 @@ function impDialogo(titulo, campos, botones){
   bg.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{ const b=botones[+x.dataset.b]; if(b.fn(valores())!==false) bg.remove(); });
   bg.addEventListener('click',e=>{ if(e.target===bg) bg.remove(); });
   const f=bg.querySelector('input'); if(f) setTimeout(()=>f.focus(),50);
+}
+function impAsignarRollo(){
+  const l=impL(); if(!l) return;
+  const rs=impResumenRollos(l).filter(x=>x.estado!=='terminado');
+  impDialogo('¿En qué rollo van estas banderas?', [
+    {k:'cual',l:'Rollo',tipo:'select',v:rs[0]?rs[0].r.id:'nuevo',ops:[...rs.map(x=>[x.r.id,`${x.r.tipo} · quedan ${impF(x.disp)} m`]),['nuevo','Un rollo nuevo…']]},
+    {k:'tipo',l:'Si es nuevo: tela',tipo:'select',v:'BISTRECH',ops:IMP_TELAS.map(x=>[x,x])},
+    {k:'metros',l:'Si es nuevo: metros del rollo',num:1}],
+    [{t:'Cancelar',fn:()=>{}},{t:'Guardar',cls:'',fn:v=>{
+      if(v.cual==='nuevo'){ if(impNum(v.metros)===null){ toast('Faltan los metros del rollo nuevo.','error'); return false; } impRapido([{op:'rollo',tipo:v.tipo,metros:v.metros,despues_de:'inicio'}]); }
+      else impRapido([{op:'volver_rollo',rollo_id:v.cual,despues_de:'inicio'}]);
+    }}]);
 }
 function impQuitar(id){
   const l=impL(), it=l&&impBuscar(l,id); if(!it) return;
@@ -1526,6 +1538,7 @@ function impCargarJsPDF(){
   return impJsPDF;
 }
 async function impPDF(modo){
+  modo='impresion'; // el PDF lleva solo las tablas de banderas (sin resumen de rollos ni control de papel)
   const l=impL(); if(!l){ toast('No hay listado.','error'); return; }
   let lib; try{ lib=await impCargarJsPDF(); }catch(e){ toast(e.message,'error'); return; }
   const doc=new lib.jsPDF({unit:'mm',format:'a4'}), W=210, H=297, M=14, AZ=[24,58,90], GR=[100,110,120], VE=[24,118,84];
@@ -9755,7 +9768,7 @@ window.addEventListener('resize', ajustarAltoHeader);
 /* Auto-actualización: el teléfono a veces conserva una copia vieja de la app (caché del navegador)
    y entonces no conoce las hojas de OT nuevas. Se compara APP_BUILD con el de la versión publicada
    y, si difiere, se recarga una sola vez saltándose la caché. Se sube APP_BUILD en cada publicación. */
-const APP_BUILD='20261216-4';
+const APP_BUILD='20261216-5';
 async function appVerificarVersion(){
   // Con la app guardada (service worker), él mismo baja la versión publicada y avisa si cambió:
   // así no se descarga la página completa dos veces.
