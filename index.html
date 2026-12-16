@@ -1627,7 +1627,6 @@ MODULES.forEach(m=>{
 function go(id){
   advertirSalidaSiSucia(()=>{
     current=id; window.scrollTo(0,0);
-    if(id==='produccion'||id==='operarios'){ try{ localStorage.setItem('taller_gary_vista', id); }catch(e){} }
     document.body.classList.toggle('vista-operarios', id==='operarios');
     pintarModulosGary();
     [...nav.children].forEach(b=>b.classList.toggle('active',b.dataset.id===id));
@@ -9768,7 +9767,7 @@ window.addEventListener('resize', ajustarAltoHeader);
 /* Auto-actualización: el teléfono a veces conserva una copia vieja de la app (caché del navegador)
    y entonces no conoce las hojas de OT nuevas. Se compara APP_BUILD con el de la versión publicada
    y, si difiere, se recarga una sola vez saltándose la caché. Se sube APP_BUILD en cada publicación. */
-const APP_BUILD='20261216-5';
+const APP_BUILD='20261216-6';
 async function appVerificarVersion(){
   // Con la app guardada (service worker), él mismo baja la versión publicada y avisa si cambió:
   // así no se descarga la página completa dos veces.
@@ -9814,5 +9813,5 @@ if('serviceWorker' in navigator){
 }
 setTimeout(appVerificarVersion, 1500);
 
-(()=>{ let v=null; try{ v=localStorage.getItem('taller_gary_vista'); }catch(e){} go(v==='operarios'?'operarios':'produccion'); })();
+go('produccion'); // al abrir la app siempre parte en Órdenes de trabajo
 </script>
