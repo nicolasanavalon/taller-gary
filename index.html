@@ -81,6 +81,9 @@
   .imp-tabla td{padding:8px 6px;border-top:1px solid #eef0f3;white-space:nowrap}
   .imp-tabla td.imp-band{white-space:normal;min-width:110px}
   .imp-tabla .num{text-align:right}
+  .imp-tabla .imp-x{width:30px;padding:0 0 0 4px!important;text-align:right}
+  .imp-tabla .imp-x button{border:1px solid #e6d3d3;background:#fff;color:#b23b3b;border-radius:8px;width:28px;height:28px;font-size:14px;line-height:1;cursor:pointer;padding:0}
+  .imp-tip{font-size:11.5px;margin:4px 2px 0}
   .imp-tabla tbody tr{cursor:pointer}
   .imp-tabla tbody tr:hover td{background:#fafbfc}
   .imp-sep td{text-align:center;font-weight:700;letter-spacing:.06em;background:#ececec!important;color:#444}
@@ -1091,7 +1094,7 @@ function impFusionar(rem){
     if(!a || (x.t||0)>(a.t||0)){ IMP[k][id]=x; cambio=true; }
   }));
   if(typeof rem.ia==='boolean') impIA=rem.ia;
-  if('version' in rem || 'ia' in rem) impVerPuente=rem.version||1;
+  if(rem.version) impVerPuente=rem.version; else if('ia' in rem && !impVerPuente) impVerPuente=1;
   if(!impL()){ const ls=Object.values(IMP.listados).filter(x=>!x.borrado).sort((a,b)=>(b.t||0)-(a.t||0)); IMP.actual=ls[0]?ls[0].id:null; }
   impGuardarLocal(); return cambio;
 }
@@ -1303,11 +1306,11 @@ async function impHablar(){
 }
 /* ---------- pantalla ---------- */
 function impFilaHtml(it,ix){
-  if(it.tipo==='BLANCO'||it.tipo==='CORTE') return `<tr class="imp-sep" onclick="impEditar('${it.id}')"><td colspan="6">${it.tipo}${it.cambio?' – CAMBIO DE ROLLO':''}</td></tr>`;
+  if(it.tipo==='BLANCO'||it.tipo==='CORTE') return `<tr class="imp-sep" onclick="impEditar('${it.id}')"><td colspan="6">${it.tipo}${it.cambio?' – CAMBIO DE ROLLO':''}</td><td class="imp-x"><button onclick="event.stopPropagation();impQuitar('${it.id}')" aria-label="Borrar">✕</button></td></tr>`;
   const falta=v=>v===null||v===undefined||v==='';
   return `<tr onclick="impEditar('${it.id}')" class="${it.estado==='terminado'?'imp-hecho':''}">
     <td>${esc(it.ot||'')}</td><td class="imp-band">${esc(it.bandera||'')}</td><td>${it.medida?esc(it.medida):'—'}</td>
-    <td class="num">${falta(it.n)?'—':impF(it.n,0)}</td><td class="num">${impF(it.largo)}</td><td class="num">${impF(it.ancho)}</td></tr>`;
+    <td class="num">${falta(it.n)?'—':impF(it.n,0)}</td><td class="num">${impF(it.largo)}</td><td class="num">${impF(it.ancho)}</td><td class="imp-x"><button onclick="event.stopPropagation();impQuitar('${it.id}')" aria-label="Borrar">✕</button></td></tr>`;
 }
 function impBloqueHtml(b,l){
   if(b.tipo==='sep') return `<div class="imp-franja" onclick="impEditar('${b.sep.id}')">${b.sep.tipo}${b.sep.cambio?' – CAMBIO DE ROLLO':''}</div>`;
@@ -1315,9 +1318,10 @@ function impBloqueHtml(b,l){
   const titulo=r?`${esc(r.tipo)} <span>| Rollo de tela: ${impF(r.metros)} m${retoma?` · se retoma con ${impF(b.inicio)} m`:''}</span>`:'Sin rollo de tela <span>| di «tengo un BISTRECH de 50 metros»</span>';
   return `<div class="imp-bloque">
     <div class="imp-btit"${b.marca?` onclick="impEditar('${b.marca.id}')"`:''}>${titulo}</div>
-    <div class="imp-twrap"><table class="imp-tabla"><thead><tr><th>OT</th><th>Bandera</th><th>Medida</th><th class="num">N°</th><th class="num">Largo</th><th class="num">Ancho</th></tr></thead>
-    <tbody>${b.filas.length?b.filas.map(f=>impFilaHtml(f.sep||f.it)).join(''):'<tr><td colspan="6" class="imp-vacio">Todavía no hay impresiones en este rollo.</td></tr>'}
-    <tr class="imp-sub"><td colspan="3">SUBTOTAL</td><td class="num">${impF(b.n,0)}</td><td class="num">${impF(b.largo)}</td><td></td></tr></tbody></table></div>
+    <div class="imp-twrap"><table class="imp-tabla"><thead><tr><th>OT</th><th>Bandera</th><th>Medida</th><th class="num">N°</th><th class="num">Largo</th><th class="num">Ancho</th><th class="imp-x"></th></tr></thead>
+    <tbody>${b.filas.length?b.filas.map(f=>impFilaHtml(f.sep||f.it)).join(''):'<tr><td colspan="7" class="imp-vacio">Todavía no hay impresiones en este rollo.</td></tr>'}
+    <tr class="imp-sub"><td colspan="3">SUBTOTAL</td><td class="num">${impF(b.n,0)}</td><td class="num">${impF(b.largo)}</td><td></td><td></td></tr></tbody></table></div>
+    ${b.filas.length?'<div class="imp-mut imp-tip">✏️ Toca una fila para editarla a mano · ✕ para borrarla</div>':''}
     <div class="imp-saldos"><div><small>TELA UTILIZADA</small><b>${impF(b.largo)} m</b></div>${r?`<div><small>TELA DISPONIBLE</small><b class="${b.disp<0?'imp-neg':b.disp<(r.reserva??-1)?'imp-ojo':'imp-ok'}">${impF(b.disp)} m</b></div>`:''}</div>
   </div>`;
 }
@@ -1406,6 +1410,12 @@ function impDialogo(titulo, campos, botones){
   bg.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{ const b=botones[+x.dataset.b]; if(b.fn(valores())!==false) bg.remove(); });
   bg.addEventListener('click',e=>{ if(e.target===bg) bg.remove(); });
   const f=bg.querySelector('input'); if(f) setTimeout(()=>f.focus(),50);
+}
+function impQuitar(id){
+  const l=impL(), it=l&&impBuscar(l,id); if(!it) return;
+  const nom=it.tipo==='IMP'?[it.ot,it.bandera].filter(Boolean).join(' ')||'la fila':it.tipo;
+  impRapido([{op:'borrar',id}]);
+  impMsg='🗑 Borré '+nom+'. Si fue un error, toca ↶ Deshacer.'; render();
 }
 function impEditar(id){
   const l=impL(), it=l&&impBuscar(l,id); if(!it) return;
@@ -9745,7 +9755,7 @@ window.addEventListener('resize', ajustarAltoHeader);
 /* Auto-actualización: el teléfono a veces conserva una copia vieja de la app (caché del navegador)
    y entonces no conoce las hojas de OT nuevas. Se compara APP_BUILD con el de la versión publicada
    y, si difiere, se recarga una sola vez saltándose la caché. Se sube APP_BUILD en cada publicación. */
-const APP_BUILD='20261216-3';
+const APP_BUILD='20261216-4';
 async function appVerificarVersion(){
   // Con la app guardada (service worker), él mismo baja la versión publicada y avisa si cambió:
   // así no se descarga la página completa dos veces.
