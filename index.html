@@ -874,6 +874,7 @@
     body.sublim-exportando .sublim-table td.col-acciones{ display:none !important; }
     body.sublim-exportando .sublim-rollo-box{ break-inside:avoid; }
   }
+.stk-in{width:4.2em;text-align:right;font:inherit;padding:4px 6px;border:1px solid #d8cfb8;border-radius:8px;background:#fffdf6}.stk-in:focus{outline:2px solid #c9a227;background:#fff}
 </style>
 
 <header>
@@ -2091,8 +2092,22 @@ function stkTabla(prods,cat){
   const c2=stkCpra2;
   const filas=prods.map(p=>{ const v=stkValor(p), cp=stkCompra(v,p.min,p.max), cp2=stkCompra2(v,p.max), ped=stkPedidos().filter(o=>o.prod===p.id).reduce((s,o)=>s+o.cant-o.recibido,0), prov=stkInv(p.cat)&&stkInv(p.cat).conteo[p.id]==null;
     return `<tr onclick="stkEditar('${p.id}')"><td class="stk-prod">${esc(stkEtiqueta(p))}${ped?` <small class="stk-ped" title="pedido pendiente">🚚${stkF(ped)}</small>`:''}</td><td class="num">${stkF(p.min)}</td><td class="num">${stkF(p.max)}</td>
-      <td class="num${prov?' stk-prov':''}">${stkF(v)}</td><td class="num stk-cpra">${cp?stkF(cp):''}</td>${c2?`<td class="num stk-cpra2">${cp2?stkF(cp2):''}</td>`:''}</tr>`; }).join('');
+      <td class="num${prov?' stk-prov':''}" onclick="event.stopPropagation()"><input class="stk-in" data-stk="${p.id}" inputmode="decimal" enterkeyhint="next" value="${stkF(v)}" onfocus="this.select()" onkeydown="stkTecla(event,this)" onchange="stkFijarCelda(this)"></td><td class="num stk-cpra">${cp?stkF(cp):''}</td>${c2?`<td class="num stk-cpra2">${cp2?stkF(cp2):''}</td>`:''}</tr>`; }).join('');
   return `<div class="imp-twrap"><table class="stk-tabla"><thead><tr><th>Producto</th><th class="num">Min</th><th class="num">Max</th><th class="num">Stock</th><th class="num">Cpra</th>${c2?'<th class="num">Cpra 2</th>':''}</tr></thead><tbody>${filas||'<tr><td colspan="6" class="imp-vacio">Sin productos.</td></tr>'}</tbody></table></div>`;
+}
+// Stock escrito directo en la tabla: tocas la celda, escribes el número y pasas a la siguiente con «Siguiente».
+function stkTecla(ev,el){ if(ev.key!=='Enter') return; ev.preventDefault();
+  const ins=[...document.querySelectorAll('.stk-in')], i=ins.indexOf(el); if(ins[i+1]) ins[i+1].focus(); else el.blur(); }
+function stkFijarCelda(el){
+  const p=stkP(el.dataset.stk); if(!p) return; const t=el.value.trim();
+  const n=t===''?0:stkNum(t);
+  if(n==null||n<0){ toast('Escribe un número.','error'); el.value=stkF(stkValor(p)); return; }
+  if(n===stkValor(p)) return;
+  const r=stkAplicar([{op:'fijar',items:[{id:p.id,cantidad:n}],categoria:p.cat}],'Stock '+stkEtiqueta(p));
+  stkMsg=((r.hechos.length?'✓ '+r.hechos.join(' · '):'')+(r.avisos.length?'\n⚠️ '+r.avisos.join(' · '):'')).trim();
+  setTimeout(()=>{ const sig=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.stk;
+    const y=window.scrollY; render(); window.scrollTo(0,y);
+    if(sig){ const e=document.querySelector(`.stk-in[data-stk="${sig}"]`); if(e){ e.focus({preventScroll:true}); e.select(); } } },0);
 }
 function stkFecha(f){ if(!f) return ''; try{ return new Date(f.length===10?f+'T12:00':f).toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit'}); }catch(e){ return f; } }
 function stkBloque(c,prods){
@@ -2172,21 +2187,12 @@ function renderStock(){
   else cuerpo=stkResumen()+stkCats().map(c=>stkBloque(c)).join('');
   return `<div class="backlink" onclick="go('inicio')">← Volver al inicio</div>
   <div class="imp-cab"><div><h1>📦 Stock taller</h1><div class="imp-estado" id="stkEstado"></div></div>
-    <div class="imp-acc"><button class="btn ghost sm" onclick="stkCpra2=!stkCpra2;render()">${stkCpra2?'Ocultar Cpra 2':'Cpra 2 (al máximo)'}</button></div></div>
-  <div class="imp-dictado">
-    <textarea id="stkTexto" rows="2" placeholder="Escribe: «Telas: 4 rojos, 5 blancos y 3 azul rey» · «agrega 2 rojos» · «resta 1 negro». También puedes pegar un formulario completado.">${esc(stkBorrador)}</textarea>
-    <div class="imp-dict-acc">
-      <span class="imp-ayuda">Para dejar en cero lo no nombrado, agrega «lo demás es cero». Toca una fila para cambiarla a mano.</span>
-      <button class="btn ghost" onclick="stkRapido([{op:'deshacer'}])">↶ Deshacer</button>
-      <button class="btn" onclick="stkDictar(document.getElementById('stkTexto').value)" ${stkPensando?'disabled':''}>${stkPensando?'Entendiendo…':'Enviar'}</button>
-    </div>
-    ${stkMsg?`<div class="imp-msg">${esc(stkMsg)}</div>`:''}
-  </div>
+    <div class="imp-acc"><button class="btn ghost sm" onclick="stkRapido([{op:'deshacer'}])">↶ Deshacer</button><button class="btn ghost sm" onclick="stkCpra2=!stkCpra2;render()">${stkCpra2?'Ocultar Cpra 2':'Cpra 2 (al máximo)'}</button></div></div>
+  ${stkMsg?`<div class="imp-msg">${esc(stkMsg)}</div>`:''}
   <div class="stk-chips">${chips.map(([id,n])=>`<button class="${stkVista===id&&!(stkFiltro&&(stkFiltro.ids||stkFiltro.filtro)&&id==='todo')?'on':''}" onclick="stkIr('${id}')">${esc(n)}${id==='compras'&&nComp?` <b>${nComp}</b>`:''}</button>`).join('')}</div>
   ${cuerpo}`;
 }
 function bindStock(){
-  const t=document.getElementById('stkTexto'); if(t) t.oninput=()=>{ stkBorrador=t.value; };
   stkPintarEstado();
 }
 function stkIr(v){ stkVista=v; stkFiltro=null; render(); }
@@ -10447,7 +10453,7 @@ window.addEventListener('resize', ajustarAltoHeader);
 /* Auto-actualización: el teléfono a veces conserva una copia vieja de la app (caché del navegador)
    y entonces no conoce las hojas de OT nuevas. Se compara APP_BUILD con el de la versión publicada
    y, si difiere, se recarga una sola vez saltándose la caché. Se sube APP_BUILD en cada publicación. */
-const APP_BUILD='20261217-2';
+const APP_BUILD='20261217-3';
 async function appVerificarVersion(){
   // Con la app guardada (service worker), él mismo baja la versión publicada y avisa si cambió:
   // así no se descarga la página completa dos veces.
