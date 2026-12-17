@@ -1028,6 +1028,37 @@ function impCargar(){
   return d;
 }
 function impUrl(){ try{ return localStorage.getItem(IMP_URL_KEY)||''; }catch(e){ return ''; } }
+/* La conexión del puente (Impresión + Stock taller) se comparte entre TODOS los equipos: se guarda en la nube de
+   Costos ("config.impUrl"). Así basta conectarlo una vez y el celular, el computador y Gary dentro de Platón
+   quedan conectados solos. */
+async function nubeConfigGuardar(campo,valor){
+  const url='https://script.google.com/macros/s/AKfycbybj7TyVYxzZ31redfnsUGrHq2niKtwuO1xzsXkL1E9VQvjSkuD5jNuTctVPDpfjcjw/exec';
+  let d=await (await fetch(url,{cache:'no-store'})).json();
+  for(let i=0;i<4;i++){
+    const config=Object.assign({}, d.config||{}, {[campo]:valor});
+    if(JSON.stringify((d.config||{})[campo])===JSON.stringify(valor)) return true;
+    const cuerpo=Object.assign({}, d, {config, _ifRev:d._rev||0}); delete cuerpo._rev;
+    const j=await (await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(cuerpo)})).json();
+    if(j&&j.conflict){ d=j.current||{}; continue; }
+    if(typeof COSTOS!=='undefined'&&COSTOS) COSTOS.config=config;
+    return true;
+  }
+  return false;
+}
+let puenteRevisado=null;
+function puenteCompartido(){
+  if(puenteRevisado) return puenteRevisado;
+  puenteRevisado=(async()=>{
+    try{
+      const d=await (await fetch('https://script.google.com/macros/s/AKfycbybj7TyVYxzZ31redfnsUGrHq2niKtwuO1xzsXkL1E9VQvjSkuD5jNuTctVPDpfjcjw/exec',{cache:'no-store'})).json();
+      const rem=d&&d.config&&d.config.impUrl, loc=impUrl();
+      if(rem&&rem!==loc){ try{ localStorage.setItem(IMP_URL_KEY,rem); }catch(e){} return 'nuevo'; }
+      if(!rem&&loc) nubeConfigGuardar('impUrl',loc).catch(()=>{});
+    }catch(e){}
+    return '';
+  })();
+  return puenteRevisado;
+}
 function impGuardarLocal(){ try{ localStorage.setItem(IMP_KEY, JSON.stringify(IMP)); }catch(e){ console.warn(e); } }
 function impL(){ const l=IMP.listados[IMP.actual]; return l && !l.borrado ? l : null; }
 function impId(l,p){ l.seq=(l.seq||0)+1; return p+l.seq; }
@@ -1579,6 +1610,7 @@ function impConexion(){
     est.textContent='Probando…';
     try{ const j=await (await fetch(u,{cache:'no-store'})).json(); if(!j||!j.listados) throw new Error('respuesta rara');
       try{ localStorage.setItem(IMP_URL_KEY,u); }catch(e){}
+      nubeConfigGuardar('impUrl',u).catch(()=>{});
       impFusionar(j); impNubeOk=true; await impEnviarNube();
       bg.remove(); impMsg=j.ia?'✓ Conectado: nube e IA listas. Prueba dictando.':'✓ Nube conectada. Falta la clave de Gemini (paso 3) para entender dictados.'; render();
     }catch(e){ est.textContent='⚠️ No responde ('+e.message+'). Revisa que esté implementado como Aplicación web con acceso "Cualquier usuario".'; }
@@ -2061,6 +2093,9 @@ function stkFusionar(rem){
   if(!rem) return false; if(rem.version) stkVerPuente=rem.version;
   const s=rem.stock; if(!s) return false; let cambio=false;
   Object.keys(s).forEach(k=>{ const x=s[k], a=STK[k]; if(!x) return; if(!a||(x.t||0)>(a.t||0)){ STK[k]=x; cambio=true; } });
+  // Lo que este equipo tiene más nuevo que la nube (p. ej. anotado antes de estar conectado) se sube.
+  let subir=0; Object.keys(STK).forEach(k=>{ const a=STK[k]; if(a&&typeof a==='object'&&(a.t||0)>1&&(a.t||0)>((s[k]&&s[k].t)||0)){ stkSucio.add(k); subir++; } });
+  if(subir) setTimeout(stkProgramarNube,50);
   if(cambio) stkGuardarLocal(); return cambio;
 }
 async function stkLeerNube(){
@@ -2363,8 +2398,8 @@ function render(){
     else bindCostosForm2();
   }
   if(current==='mercado') bindMercadoForm();
-  if(current==='impresion'){ bindImpresion(); if(!window.__impLeido){ window.__impLeido=1; impLeerNube(); } }
-  if(current==='stock'){ bindStock(); if(!window.__stkLeido){ window.__stkLeido=1; stkLeerNube(); } }
+  if(current==='impresion'){ bindImpresion(); if(!window.__impLeido){ window.__impLeido=1; puenteCompartido().then(n=>{ impLeerNube().then(()=>{ if(n) impEnviarNube(); }); if(n&&current==='impresion') render(); }); } }
+  if(current==='stock'){ bindStock(); if(!window.__stkLeido){ window.__stkLeido=1; puenteCompartido().then(n=>{ stkLeerNube(); if(n&&current==='stock') render(); }); } }
   if(current==='produccion'){
     bindProduccion();
     const wrapDespues=document.querySelector('.prod-table-wrap');
@@ -3023,6 +3058,7 @@ function costosFusionarRemoto(remoto){
     cotizaciones: remoto.cotizaciones,
     _rev: remoto._rev||0,
   };
+  if(remoto.config) COSTOS.config=remoto.config;   // conexiones compartidas entre equipos (puente de Impresión/Stock, abarrotes)
   costosGuardarLocal();
   return false;
 }
@@ -10453,7 +10489,7 @@ window.addEventListener('resize', ajustarAltoHeader);
 /* Auto-actualización: el teléfono a veces conserva una copia vieja de la app (caché del navegador)
    y entonces no conoce las hojas de OT nuevas. Se compara APP_BUILD con el de la versión publicada
    y, si difiere, se recarga una sola vez saltándose la caché. Se sube APP_BUILD en cada publicación. */
-const APP_BUILD='20261217-3';
+const APP_BUILD='20261217-4';
 async function appVerificarVersion(){
   // Con la app guardada (service worker), él mismo baja la versión publicada y avisa si cambió:
   // así no se descarga la página completa dos veces.
