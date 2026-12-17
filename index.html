@@ -178,6 +178,11 @@
   .fab-app.na{left:16px} .fab-app.na img{width:44px;height:44px}
   .fab-app.platon{right:16px}
   body.vista-operarios .fab-app{bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+  /* dentro de la app de Platón: los círculos los pone Platón */
+  body.dentro-platon .fab-app, body.dentro-platon .fab-mods{display:none}
+  /* Platón (NA / Anasep) abierto dentro de Gary, a pantalla completa */
+  .platon-marco{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:80;background:#f3f0ea;display:none}
+  body.con-platon .platon-marco{display:block}
   /* transición con el logo al medio al cambiar de módulo o de app (como en Platón) */
   .transicion{position:fixed;inset:0;z-index:65;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
     background:#fdfcf8;color:var(--muted);font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -885,6 +890,7 @@
 <button type="button" class="fab-app na" onclick="irOtraApp('na')" aria-label="Abrir NA · Personal"><img src="https://nicolasanavalon.github.io/sii-dte/platon/logo-na.svg" alt=""></button>
 <button type="button" class="fab-mods" id="fabMods" onclick="abrirModulosGary()" aria-label="Módulos"><img src="icono-gary-192.png" alt=""></button>
 <button type="button" class="fab-app platon" onclick="irOtraApp('anasep')" aria-label="Abrir Platón (Anasep)"><img src="https://nicolasanavalon.github.io/sii-dte/platon/logo-simbolo.png" alt=""></button>
+<iframe class="platon-marco" id="platonMarco" title="Platón" allow="clipboard-write; fullscreen; publickey-credentials-get; publickey-credentials-create"></iframe>
 <div class="transicion" id="transicion"><img id="transLogo" src="icono-gary-512.png" alt=""><div class="barra"><i></i></div><span id="transTxt">Cargando…</span></div>
 <div class="mods-fondo" onclick="cerrarModulosGary()"></div>
 <div class="mods-hoja" role="dialog" aria-label="Módulos de Gary">
@@ -2203,9 +2209,15 @@ function mostrarTransicion(logo, txt, ms){
 const PLATON_URL='https://nicolasanavalon.github.io/sii-dte/platon/';
 function irOtraApp(e){
   cerrarModulosGary();
+  const f=document.getElementById('platonMarco');
+  // Platón se abre dentro de Gary (misma dirección github.io): no sale a otra página
+  if(f.dataset.listo){ try{ f.contentWindow.abrirEmpresa(e); }catch(_){} document.body.classList.add('con-platon'); return; }
   mostrarTransicion(e==='na' ? PLATON_URL+'logo-na.svg' : PLATON_URL+'logo-anasep.png', e==='na' ? 'Abriendo NA…' : 'Abriendo Platón…');
-  setTimeout(()=>{ advertirSalidaSiSucia(()=>{ location.href=PLATON_URL+'?menu='+e; }); }, 350);
+  f.onload=()=>{ f.dataset.listo='1'; document.body.classList.add('con-platon'); document.getElementById('transicion').classList.remove('ver'); };
+  f.src=PLATON_URL+'?dentro=gary&menu='+e;
 }
+/* El círculo de Gary dentro de Platón llama a esto para volver. */
+function cerrarPlatonGary(){ document.body.classList.remove('con-platon'); abrirModulosGary(); }
 let goPrimera=true;
 function go(id){
   advertirSalidaSiSucia(()=>{
@@ -10355,7 +10367,7 @@ window.addEventListener('resize', ajustarAltoHeader);
 /* Auto-actualización: el teléfono a veces conserva una copia vieja de la app (caché del navegador)
    y entonces no conoce las hojas de OT nuevas. Se compara APP_BUILD con el de la versión publicada
    y, si difiere, se recarga una sola vez saltándose la caché. Se sube APP_BUILD en cada publicación. */
-const APP_BUILD='20261217-2';
+const APP_BUILD='20261217-3';
 async function appVerificarVersion(){
   // Con la app guardada (service worker), él mismo baja la versión publicada y avisa si cambió:
   // así no se descarga la página completa dos veces.
@@ -10403,5 +10415,6 @@ setTimeout(appVerificarVersion, 1500);
 
 go('produccion'); // al abrir la app siempre parte en Órdenes de trabajo
 // desde Platón: …/taller-gary/?menu=1 llega con el menú de módulos abierto
+if(new URLSearchParams(location.search).get('dentro')==='platon' && window.parent!==window){ document.body.classList.add('dentro-platon'); }
 if(new URLSearchParams(location.search).get('menu')){ abrirModulosGary(); history.replaceState(null,'',location.pathname+location.hash); }
 </script>
