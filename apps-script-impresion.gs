@@ -1,7 +1,7 @@
 /*
  * Taller Gary — "puente" del módulo Impresión / Sublimación.
  * Hace dos cosas:
- *  1) Guarda en tu Google Drive los listados de impresión (archivo taller_gary_impresion.json),
+ *  1) Guarda en tu Google Drive los listados de impresión y el Stock taller (archivo taller_gary_impresion.json),
  *     para verlos igual en el iPhone, el iPad y el Mac.
  *  2) Entiende lo que dictas, usando la IA gratis de Google (Gemini). La clave de Gemini
  *     queda guardada SOLO aquí, en las propiedades de este script (nunca en la página).
@@ -19,7 +19,7 @@
  * PARA ACTUALIZAR (mismo link, no se pierde nada): pega el código nuevo encima, guarda, y en
  * Implementar → Administrar implementaciones → ✏️ → Versión: "Nueva versión" → Implementar.
  */
-const VERSION = 3;
+const VERSION = 4;   // 4: también guarda el Stock taller
 
 const ARCHIVO = 'taller_gary_impresion.json';
 const MODELOS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite'];
@@ -32,16 +32,16 @@ function instalar() {
 function archivo_() {
   const it = DriveApp.getFilesByName(ARCHIVO);
   if (it.hasNext()) return it.next();
-  return DriveApp.createFile(ARCHIVO, JSON.stringify({ listados: {}, tiempos: {} }), 'application/json');
+  return DriveApp.createFile(ARCHIVO, JSON.stringify({ listados: {}, tiempos: {}, stock: {} }), 'application/json');
 }
 
 function leer_() {
   try {
     const d = JSON.parse(archivo_().getBlob().getDataAsString() || '{}');
-    d.listados = d.listados || {}; d.tiempos = d.tiempos || {};
+    d.listados = d.listados || {}; d.tiempos = d.tiempos || {}; d.stock = d.stock || {};
     return d;
   } catch (e) {
-    return { listados: {}, tiempos: {} };
+    return { listados: {}, tiempos: {}, stock: {} };
   }
 }
 
@@ -78,7 +78,7 @@ function doPost(e) {
 
 // Cada listado (y cada medición de tiempo) se queda con su versión más nueva (campo t).
 function fusionar_(d, n) {
-  ['listados', 'tiempos'].forEach(function (k) {
+  ['listados', 'tiempos', 'stock'].forEach(function (k) {
     const src = n[k] || {};
     Object.keys(src).forEach(function (id) {
       const a = d[k][id], x = src[id];
