@@ -6674,7 +6674,11 @@ function pintarModulosGary(){
 }
 function abrirModulosGary(){ pintarModulosGary(); document.body.classList.add('mods-abierto'); }
 function cerrarModulosGary(){ document.body.classList.remove('mods-abierto'); }
-function recargarModuloGary(){ cerrarModulosGary(); const f=document.getElementById('operFrame'); if(current==='operarios'&&f){ f.src=OPERARIOS_URL; } else location.reload(); }
+function recargarModuloGary(){ cerrarModulosGary(); const f=document.getElementById('operFrame'); if(current==='operarios'&&f){ f.src=OPERARIOS_URL; return; }
+  // Se ve que recarga (pantalla de carga) y se pide la versión más nueva, volviendo al mismo módulo.
+  const t=document.getElementById('transicion'), tx=document.getElementById('transTxt'); if(tx) tx.textContent='Recargando…'; if(t) t.classList.add('ver');
+  try{ sessionStorage.setItem('gary_volver_a',current); }catch(e){}
+  const u=new URL(location.href); u.searchParams.set('t',Date.now()); setTimeout(()=>location.replace(u.href),150); }
 function abrirAparteGary(){ cerrarModulosGary(); window.open(current==='operarios'?OPERARIOS_URL:location.href.replace(/[?#].*$/,''),'_blank','noopener'); }
 const OPERARIOS_URL='https://produccion-operarios-web.nicolas-anavalon.chatgpt.site';
 function renderOperarios(){
@@ -10490,7 +10494,7 @@ window.addEventListener('resize', ajustarAltoHeader);
 /* Auto-actualización: el teléfono a veces conserva una copia vieja de la app (caché del navegador)
    y entonces no conoce las hojas de OT nuevas. Se compara APP_BUILD con el de la versión publicada
    y, si difiere, se recarga una sola vez saltándose la caché. Se sube APP_BUILD en cada publicación. */
-const APP_BUILD='20261217-5';
+const APP_BUILD='20261217-6';
 async function appVerificarVersion(){
   // Con la app guardada (service worker), él mismo baja la versión publicada y avisa si cambió:
   // así no se descarga la página completa dos veces.
@@ -10536,7 +10540,8 @@ if('serviceWorker' in navigator){
 }
 setTimeout(appVerificarVersion, 1500);
 
-go('produccion'); // al abrir la app siempre parte en Órdenes de trabajo
+{ let v=null; try{ v=sessionStorage.getItem('gary_volver_a'); sessionStorage.removeItem('gary_volver_a'); }catch(e){}
+  go(v&&MODULES.some(m=>m.id===v)?v:'produccion'); } // al abrir la app parte en Órdenes de trabajo (o donde estabas si apretaste Recargar)
 // desde Platón: …/taller-gary/?menu=1 llega con el menú de módulos abierto
 if(new URLSearchParams(location.search).get('dentro')==='platon' && window.parent!==window){ document.body.classList.add('dentro-platon'); }
 if(new URLSearchParams(location.search).get('menu')){ abrirModulosGary(); history.replaceState(null,'',location.pathname+location.hash); }
