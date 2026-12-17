@@ -101,6 +101,34 @@
   .imp-h3{font-family:Georgia,serif;margin:16px 0 8px}
   .imp-mut{color:var(--muted);font-weight:400}
   .imp-papel,.imp-res{background:#fff;border-radius:12px;margin-bottom:10px}
+  /* ---------- Stock taller ---------- */
+  .stk-chips{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0 10px;margin-bottom:4px}
+  .stk-chips button{flex:none;border:1px solid var(--gold-line);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer}
+  .stk-chips button.on{background:#183a5a;color:#fff;border-color:#183a5a}
+  .stk-chips button b{background:#b45309;color:#fff;border-radius:99px;padding:0 6px;font-size:11px;margin-left:3px}
+  .stk-btit{display:flex;flex-wrap:wrap;gap:4px;align-items:baseline;color:#183a5a;font-size:15px;margin-bottom:8px}
+  .stk-tabla{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+  .stk-tabla th{background:#f0f3f6;color:#183a5a;font-size:11.5px;text-align:left;padding:6px 5px;white-space:nowrap}
+  .stk-tabla td{padding:7px 5px;border-top:1px solid #eef0f3}
+  .stk-tabla .num{text-align:right;white-space:nowrap;width:1%}
+  .stk-tabla tbody tr{cursor:pointer} .stk-tabla tbody tr:hover td{background:#fafbfc}
+  .stk-prod{min-width:0}
+  .stk-cpra{color:#b45309;font-weight:800} .stk-cpra2{color:#6b5bd2;font-weight:700}
+  .stk-prov{color:#8a9099;font-style:italic}
+  .stk-ped{color:#2b6cb0;font-weight:700;white-space:nowrap}
+  .stk-bacc{margin-top:8px}
+  .stk-inv{background:#fff7e6;border:1px solid #f3d9a4;color:#7a4b00;border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:8px}
+  .stk-resumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-bottom:10px}
+  .stk-resumen>div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+  .stk-resumen b{display:block;font-size:20px;color:#183a5a} .stk-resumen small{color:var(--muted);font-size:11.5px}
+  .stk-filtro{background:#eef4fb;border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:10px}
+  .stk-pre{white-space:pre-wrap;font:13.5px/1.5 ui-monospace,Menlo,monospace;background:#fafbfc;border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 8px}
+  .stk-ped-fila{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #eef0f3;font-size:14px}
+  .stk-op{border-top:1px solid #eef0f3;padding:8px 0} .stk-oph{font-size:12.5px;color:#183a5a;font-weight:600;margin-bottom:4px} .stk-oph small{color:var(--muted);font-weight:400}
+  .stk-hl{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;padding:2px 0 2px 8px}
+  .stk-deshecho{opacity:.5}
+  .stk-mini-hist{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
+  @media (max-width:600px){ .stk-tabla{font-size:13px} .stk-tabla td,.stk-tabla th{padding:6px 3px} }
   .imp-vacio-grande{background:#fff;border:1px dashed var(--gold-line);border-radius:14px;padding:22px;text-align:center;color:var(--muted)}
   .imp-dlg{max-width:420px;width:100%}
   .imp-dlg h3{margin:0 0 10px;font-family:Georgia,serif}
@@ -937,6 +965,11 @@ const MODULES = [
     desc:'Listado diario de impresión: rollos de tela y papel, metros usados y disponibles, PDF. Se le habla.',
     status:'ready', intro:'', feats:[] },
 
+  { id:'stock', nav:'Stock taller', icon:'📦', stage:'4 · Producción',
+    title:'Stock taller',
+    desc:'Telas, hilos, argollas, cajas y más: mínimos, máximos y qué comprar. Se le dicta mientras cuentas.',
+    status:'ready', intro:'', feats:[] },
+
   { id:'facturacion', nav:'Facturación y Pagos', icon:'🧾', stage:'5 · Facturación y pagos',
     title:'Facturación y Pagos',
     desc:'Emisión y recepción de facturas (DTE/SII) y control de cobros y pagos.',
@@ -1402,7 +1435,7 @@ function impBorrarListado(){
 function impDialogo(titulo, campos, botones){
   const bg=document.createElement('div'); bg.className='confirm-bg';
   bg.innerHTML=`<div class="confirm-box imp-dlg"><h3>${esc(titulo)}</h3>
-    ${campos.map(c=>`<label>${esc(c.l)}${c.tipo==='select'?`<select data-k="${c.k}">${c.ops.map(o=>`<option value="${esc(o[0])}"${o[0]===c.v?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`
+    ${campos.map(c=>c.tipo==='html'?(c.html||''):`<label>${esc(c.l)}${c.tipo==='select'?`<select data-k="${c.k}">${c.ops.map(o=>`<option value="${esc(o[0])}"${o[0]===c.v?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`
       :`<input data-k="${c.k}" value="${esc(c.v==null?'':c.v)}" ${c.num?'inputmode="decimal"':''} placeholder="${esc(c.ph||'')}">`}</label>`).join('')}
     <div class="imp-dlg-acc">${botones.map((b,i)=>`<button class="btn ${b.cls||'ghost'} sm" data-b="${i}">${esc(b.t)}</button>`).join('')}</div></div>`;
   document.body.appendChild(bg);
@@ -1615,6 +1648,522 @@ async function impPDF(modo){
 }
 
 /* ============================ NAVEGACIÓN ============================ */
+/* ==================== STOCK TALLER ====================
+   Inventario de insumos con mínimos/máximos y compra recomendada. Se le habla (IA del puente de Impresión).
+   Datos: localStorage + nube en el mismo puente de Google (clave "stock", una entidad por producto/operación).
+   La IA solo INTERPRETA (devuelve operaciones); los cálculos y cambios los hace este código. */
+const STK_KEY='taller_gary_stock';
+const STK_SEED_FECHAS={telas:'2026-12-06',hilos:'2026-10-29',argollas:'2026-12-14',flecos:'2026-10-05'};
+const STK_SEED=[
+  ['telas','Telas','rollos',[
+    ['Rojo','10',4,7,4,'rojos'],['Blanco','1',4,11,5,'blancos'],['Azul rey','5',2,4,3],['Azul Francia','33',1,2,4],
+    ['Celeste mapuche','73',1,1,1,'azul mapuche'],['Verde carabineros','82',1,2,2,'verde carabinero'],['Verde mapuche','25',1,1,1],
+    ['Amarillo','22',1,1,1],['Negro','16',1,1,1,'negros'],['Crea','',1,2,2,'crema|cream']]],
+  ['hilos','Hilos','conos',[
+    ['Hilo rojo','00120',5,8,7],['Hilo blanco','000BC',5,8,3,'blanco normal'],['Hilo azul rey','00033',5,8,5],['Hilo azul Francia','00034',2,4,0],
+    ['Hilo verde carabineros','00066',2,4,0,'verde carabinero'],['Hilo verde medio','',2,4,4],['Hilo verde claro','000163',2,4,2],
+    ['Hilo negro','000PT',1,2,1],['Hilo celeste','00029',1,2,2],['Hilo café','00022',1,2,4],['Hilo amarillo','',1,2,3],
+    ['Hilo naranja','',1,2,2,'naranjo'],['Blanco 40/2','',2,6,10,'40/2|cuarenta dos|hilo 40/2']]],
+  ['argollas','Argollas y huinchas','',[
+    ['Argollas 4 cm','',500,1200,600,'',"ARGOLLAS"],['Argollas 3 cm','',100,200,0,'',"ARGOLLAS"],['Argollas 5 cm','',100,200,60,'',"ARGOLLAS"],
+    ['Huinchas 5 cm (100)','',200,500,500,'wincha 5|winche 5|huinche 5',"HUINCHAS"],['Huinchas 4 cm (100)','',300,1500,600,'wincha 4|winche 4|huinche 4',"HUINCHAS"],
+    ['Huinchas 3 cm (100)','',200,400,500,'wincha 3|winche 3|huinche 3',"HUINCHAS"]]],
+  ['cajas','Cajas y astas','',[
+    ['Caja grande','',10,50,37],['Caja mediana','',10,50,24],['Caja chica','',10,50,0],['Asta madera 2,2 m','',10,20,4],['Asta bronce','',2,4,2],
+    ['Astas grandes','',null,null,28],['Astas chicas','',30,50,13],['Portaestandarte','',1,2,0]]],
+  ['flecos','Flecos y cordón','',[['Flecos','',60,200,50],['Cordón','',60,200,60]]],
+  ['otros','Otros insumos','',[
+    ['Vainas','',5,15,3],['Tripolino','',100,400,0],['Driza 4 cm','',100,200,0],['Driza 6 cm','',100,200,0],['Driza 8 cm','',100,200,0],['Driza 10 cm','',100,200,0]]],
+];
+const stkNorm=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9/,.()]+/g,' ').trim();
+const stkSlug=s=>stkNorm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function stkSemilla(){
+  const E={cats:{t:1,lista:STK_SEED.map(([id,nombre,unidad])=>({id,nombre,unidad,activo:true}))}};
+  STK_SEED.forEach(([cat,,unidad,prods])=>prods.forEach(([nombre,codigo,min,max,stock,sin,grupo],i)=>{
+    const id=cat+'-'+stkSlug(nombre);
+    E['p:'+id]={id,cat,nombre,codigo:String(codigo||''),unidad,min,max,stock,orden:i,activo:true,obs:'',sin:sin||'',grupo:grupo||'',fecha:STK_SEED_FECHAS[cat]||null,t:1};
+  }));
+  return E;
+}
+function stkCargar(){
+  let E={}; try{ E=JSON.parse(localStorage.getItem(STK_KEY)||'{}')||{}; }catch(e){}
+  const s=stkSemilla(); Object.keys(s).forEach(k=>{ if(!E[k]) E[k]=s[k]; });   // ids fijos: dos equipos no duplican
+  return E;
+}
+let STK=stkCargar(), stkSucio=new Set(), stkVista='todo', stkFiltro=null, stkCpra2=false, stkMsg='', stkPensando=false, stkGrab=null,
+    stkNubeOk=null, stkVerPuente=0, stkEnviando=false, stkTimer=null, stkBorrador='';
+function stkGuardarLocal(){ try{ localStorage.setItem(STK_KEY,JSON.stringify(STK)); }catch(e){} }
+function stkTocar(k){ if(!STK[k]) return; STK[k].t=Date.now(); stkSucio.add(k); }
+function stkCommit(){ stkGuardarLocal(); stkProgramarNube(); }
+const stkCats=(todas)=>STK.cats.lista.filter(c=>todas||c.activo!==false);
+const stkCat=id=>STK.cats.lista.find(c=>c.id===id);
+const stkP=id=>STK['p:'+id];
+const stkProds=(cat,todas)=>Object.keys(STK).filter(k=>k.startsWith('p:')).map(k=>STK[k]).filter(p=>(!cat||p.cat===cat)&&(todas||p.activo!==false)).sort((a,b)=>(a.orden??0)-(b.orden??0));
+const stkEtiqueta=p=>p.codigo?`${p.nombre} - ${p.codigo}`:p.nombre;
+const stkUnidad=p=>p.unidad||(stkCat(p.cat)||{}).unidad||'';
+const stkInv=cat=>{ const s=STK['inv:'+cat]; return s&&s.abierta?s:null; };
+const stkPedidos=()=>Object.keys(STK).filter(k=>k.startsWith('o:')).map(k=>STK[k]).filter(o=>o.estado==='pendiente');
+const stkOps=()=>Object.keys(STK).filter(k=>k.startsWith('op:')).map(k=>STK[k]).sort((a,b)=>b.ts.localeCompare(a.ts));
+function stkF(n){ if(n==null||n==='') return ''; const x=Number(n); return Number.isInteger(x)?x.toLocaleString('es-CL'):x.toLocaleString('es-CL',{maximumFractionDigits:2}); }
+function stkNum(v){
+  if(v==null) return null; if(typeof v==='number') return isFinite(v)?v:null;
+  let t=String(v).trim().toLowerCase().replace(/[^\d.,-]/g,''); if(!t||t==='-') return null;
+  if(/^-?\d{1,3}(\.\d{3})+$/.test(t)) t=t.replace(/\./g,''); else t=t.replace(/\./g,'').replace(',','.');
+  const n=Number(t); return isFinite(n)?n:null;
+}
+/* ---------- reglas de compra (deterministas) ---------- */
+function stkCompra(s,min,max){ if(min==null||max==null||s==null) return null; return s<=min?Math.max(0,max-s):0; }
+function stkCompra2(s,max){ if(max==null||s==null) return null; return Math.max(0,max-s); }
+function stkValor(p){ const inv=stkInv(p.cat); if(inv) return inv.conteo[p.id]!=null?inv.conteo[p.id]:(inv.base==='cero'?0:p.stock); return p.stock; }
+/* ---------- operaciones (todo cambio queda en una "operación" del historial, que se puede deshacer) ---------- */
+function stkNuevaOp(texto){ return {id:'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), ts:new Date().toISOString(), texto:texto||'', tipos:[], cambios:[], deshecho:false}; }
+function stkGuardarOp(op){ if(!op.cambios.length) return false; STK['op:'+op.id]=op; stkTocar('op:'+op.id); return true; }
+function stkFijarStock(op,p,nuevo,tipo){
+  const ant=p.stock; if(ant===nuevo) return;
+  op.cambios.push({prod:p.id,campo:'stock',ant,nuevo,tipo}); p.stock=nuevo; p.fecha=new Date().toISOString().slice(0,10); stkTocar('p:'+p.id);
+}
+function stkSesion(op,cat,nueva){
+  const k='inv:'+cat, ant=STK[k]?JSON.parse(JSON.stringify(STK[k])):null;
+  STK[k]={...(nueva||{}),t:Date.now()}; op.cambios.push({cat,campo:'sesion',ant,nuevo:JSON.parse(JSON.stringify(STK[k]))}); stkSucio.add(k);
+}
+function stkConteo(op,p,valor){
+  const inv=stkInv(p.cat); const ant=inv.conteo[p.id]??null; if(ant===valor) return;
+  op.cambios.push({prod:p.id,campo:'conteo',ant,nuevo:valor}); inv.conteo[p.id]=valor; stkTocar('inv:'+p.cat);
+}
+const STK_TIPO={fijar:'Actualización',inventario:'Inventario físico',entrada:'Entrada',salida:'Salida',recepcion:'Recepción de compra',correccion:'Corrección',ajuste:'Ajuste manual',pedido:'Pedido de compra'};
+function stkAplicar(ops,texto){
+  const op=stkNuevaOp(texto), hechos=[], avisos=[]; let vista=null, extra=null, vistaFija=false;
+  ops=(ops||[]).map(o=>o&&o.op==='recibir'?{...o,op:'sumar',motivo:'recepcion'}:o).filter(Boolean);
+  const items=(o)=>(o.items||[]).map(x=>({p:stkP(x.id),c:stkNum(x.cantidad),x})).filter(y=>{ if(!y.p||y.p.activo===false){ avisos.push(`no encontré «${y.x.id}»`); return false; } if(y.c==null){ avisos.push(`${stkEtiqueta(y.p)}: cantidad no válida`); return false; } return true; });
+  const nom=p=>stkEtiqueta(p);
+  for(const o of ops||[]){
+    const t=String(o.op||'');
+    if(t==='fijar'||t==='sumar'||t==='restar'){
+      const its=items(o);
+      // si hay un inventario físico abierto en esa categoría, va al conteo provisional
+      const alConteo=its.filter(y=>stkInv(y.p.cat) && !(t==='sumar'&&o.motivo==='recepcion'));
+      alConteo.forEach(y=>{ const inv=stkInv(y.p.cat), v=stkValor(y.p), nuevo=t==='fijar'?y.c:t==='sumar'?v+y.c:v-y.c;
+        if(nuevo<0){ avisos.push(`${nom(y.p)} quedaría en ${stkF(nuevo)} (no lo cambié)`); return; }
+        stkConteo(op,y.p,nuevo); hechos.push(`${nom(y.p)}: ${stkF(nuevo)} (provisional)`); vista=vista||y.p.cat; });
+      const directos=its.filter(y=>!alConteo.includes(y));
+      const tipo=t==='fijar'?(o.resto_cero?'inventario':(o.motivo&&STK_TIPO[o.motivo]?o.motivo:'fijar')):(o.motivo&&STK_TIPO[o.motivo]?o.motivo:(t==='sumar'?'entrada':'salida'));
+      directos.forEach(y=>{ const ant=y.p.stock??0, nuevo=t==='fijar'?y.c:t==='sumar'?ant+y.c:ant-y.c;
+        if(nuevo<0){ avisos.push(`${nom(y.p)}: tienes ${stkF(ant)}, no puedo descontar ${stkF(y.c)} (no lo cambié)`); return; }
+        stkFijarStock(op,y.p,nuevo,tipo); hechos.push(`${nom(y.p)}: ${stkF(ant)} → ${stkF(nuevo)}`); vista=vista||y.p.cat;
+        if(t==='sumar'&&o.motivo==='recepcion') stkDescontarPedido(op,y.p,y.c); });
+      if(t==='fijar'&&o.resto_cero&&o.categoria&&stkCat(o.categoria)){
+        const dichos=new Set(its.map(y=>y.p.id));
+        stkProds(o.categoria).filter(p=>!dichos.has(p.id)).forEach(p=>{
+          if(stkInv(p.cat)){ stkConteo(op,p,0); return; }
+          if(p.stock){ hechos.push(`${nom(p)}: ${stkF(p.stock)} → 0`); } stkFijarStock(op,p,0,'inventario'); });
+        vista=o.categoria; hechos.push(`resto de ${stkCat(o.categoria).nombre} en 0`);
+      }
+      op.tipos.push(tipo);
+    } else if(t==='inventario_iniciar'){
+      const cat=o.categoria; if(!stkCat(cat)){ avisos.push('¿de qué categoría es el inventario?'); continue; }
+      stkSesion(op,cat,{abierta:true,desde:new Date().toISOString(),base:o.base==='actual'?'actual':'cero',conteo:{}});
+      items(o).forEach(y=>{ if(y.p.cat===cat) stkConteo(op,y.p,y.c); });
+      hechos.push(`inventario físico de ${stkCat(cat).nombre} abierto (${o.base==='actual'?'lo no contado mantiene su stock':'lo no contado queda en 0'})`); vista=cat; op.tipos.push('inventario');
+    } else if(t==='inventario_cerrar'||t==='inventario_cancelar'){
+      const cats=o.categoria?[o.categoria]:stkCats().map(c=>c.id).filter(c=>stkInv(c));
+      cats.forEach(cat=>{ const inv=stkInv(cat); if(!inv) return;
+        if(t==='inventario_cerrar') stkProds(cat).forEach(p=>stkFijarStock(op,p,stkValor(p),'inventario'));
+        stkSesion(op,cat,{...inv,abierta:false,cerrada:new Date().toISOString(),cancelada:t==='inventario_cancelar'});
+        hechos.push(t==='inventario_cerrar'?`inventario de ${stkCat(cat).nombre} guardado como stock definitivo`:`inventario de ${stkCat(cat).nombre} cancelado`); vista=cat; });
+      op.tipos.push('inventario');
+    } else if(t==='pedido'){
+      items(o).forEach(y=>{ if(y.c<=0) return; const id='o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+        STK['o:'+id]={id,prod:y.p.id,cant:y.c,recibido:0,fecha:new Date().toISOString(),estado:'pendiente',prov:o.proveedor||''}; stkTocar('o:'+id);
+        op.cambios.push({pedido:id,campo:'pedido',ant:null,nuevo:{...STK['o:'+id]}}); hechos.push(`pedido ${nom(y.p)}: ${stkF(y.c)}`); });
+      op.tipos.push('pedido');
+    } else if(t==='editar_producto'){
+      const p=stkP(o.id); if(!p){ avisos.push('no encontré el producto'); continue; }
+      const c=o.campos||{}, nuevo={};
+      ['nombre','codigo','unidad','obs','sin','grupo'].forEach(k=>{ if(c[k]!=null) nuevo[k]=String(c[k]); });
+      ['min','max'].forEach(k=>{ if(k in c) nuevo[k]=(c[k]===''||c[k]==null)?null:stkNum(c[k]); });
+      if('cat' in c && stkCat(c.cat)) nuevo.cat=c.cat;
+      if('activo' in c) nuevo.activo=!!c.activo;
+      const mn='min' in nuevo?nuevo.min:p.min, mx='max' in nuevo?nuevo.max:p.max;
+      if(mn!=null&&mx!=null&&mx<mn){ avisos.push(`${nom(p)}: el máximo no puede ser menor que el mínimo`); continue; }
+      let n=0; Object.keys(nuevo).forEach(k=>{ if(nuevo[k]!==p[k]){ op.cambios.push({prod:p.id,campo:k,ant:p[k],nuevo:nuevo[k]}); p[k]=nuevo[k]; n++; if(k==='cat') p.orden=stkProds(p.cat,true).length; } });
+      if(n){ stkTocar('p:'+p.id); hechos.push(`${nom(p)} actualizado`); vista=p.cat; op.tipos.push('ajuste'); }
+    } else if(t==='nuevo_producto'){
+      const cat=stkCat(o.categoria)?o.categoria:null; if(!cat||!o.nombre){ avisos.push('para crear un producto necesito nombre y categoría'); continue; }
+      let id=cat+'-'+stkSlug(o.nombre); while(STK['p:'+id]) id+='-2';
+      const min=stkNum(o.min), max=stkNum(o.max);
+      if(min!=null&&max!=null&&max<min){ avisos.push('el máximo no puede ser menor que el mínimo'); continue; }
+      STK['p:'+id]={id,cat,nombre:String(o.nombre),codigo:String(o.codigo||''),unidad:o.unidad||'',min,max,stock:stkNum(o.stock)??0,orden:stkProds(cat,true).length,activo:true,obs:'',sin:'',grupo:'',fecha:new Date().toISOString().slice(0,10)};
+      stkTocar('p:'+id); op.cambios.push({prod:id,campo:'creado',ant:null,nuevo:true}); hechos.push(`producto nuevo: ${o.nombre}`); vista=cat; op.tipos.push('ajuste');
+    } else if(t==='mostrar'){
+      const ids=(o.ids||[]).filter(stkP);
+      if(ids.length||o.filtro){ stkFiltro={ids:ids.length?ids:null,filtro:o.filtro||null}; stkVista='todo'; }
+      else { stkFiltro=null; stkVista=stkCat(o.categoria)?o.categoria:'todo'; }
+      if(o.cpra2!=null) stkCpra2=!!o.cpra2; vistaFija=true;
+    } else if(t==='formulario'){ extra=()=>stkFormulario(o.categoria,o.modo||'vacio');
+    } else if(t==='compras'){ stkVista='compras'; stkFiltro=stkCat(o.categoria)?{cat:o.categoria}:null; if(o.cpra2!=null) stkCpra2=!!o.cpra2; vistaFija=true;
+    } else if(t==='deshacer'){ const r=stkDeshacer(); hechos.push(r||'nada que deshacer'); }
+  }
+  const guardado=stkGuardarOp(op);
+  if(vista&&!vistaFija&&stkVista!=='compras'){ stkVista=vista; stkFiltro=null; }
+  stkCommit();
+  return {hechos,avisos,extra,guardado};
+}
+function stkDescontarPedido(op,p,cant){
+  let resto=cant;
+  stkPedidos().filter(o=>o.prod===p.id).sort((a,b)=>a.fecha.localeCompare(b.fecha)).forEach(o=>{
+    if(resto<=0) return; const falta=o.cant-o.recibido, usa=Math.min(falta,resto); const ant={...o};
+    o.recibido+=usa; resto-=usa; if(o.recibido>=o.cant) o.estado='recibido'; stkTocar('o:'+o.id);
+    op.cambios.push({pedido:o.id,campo:'pedido',ant,nuevo:{...o}});
+  });
+}
+function stkDeshacer(){
+  const op=stkOps().find(o=>!o.deshecho&&!o.esDeshacer); if(!op) return null;
+  const inv=stkNuevaOp('↶ deshacer: '+(op.texto||op.tipos.join(', '))); inv.esDeshacer=true; inv.tipos=['correccion'];
+  [...op.cambios].reverse().forEach(c=>{
+    if(c.campo==='stock'){ const p=stkP(c.prod); if(!p) return; const nuevo=(p.stock??0)-((c.nuevo??0)-(c.ant??0)); inv.cambios.push({prod:p.id,campo:'stock',ant:p.stock,nuevo,tipo:'correccion'}); p.stock=nuevo; stkTocar('p:'+p.id); }
+    else if(c.campo==='conteo'){ const k='inv:'+stkP(c.prod).cat, s=STK[k]; if(s&&s.conteo){ if(c.ant==null) delete s.conteo[c.prod]; else s.conteo[c.prod]=c.ant; stkTocar(k); } }
+    else if(c.campo==='sesion'){ STK['inv:'+c.cat]={...(c.ant||{abierta:false}),t:Date.now()}; stkSucio.add('inv:'+c.cat); }
+    else if(c.campo==='pedido'){ STK['o:'+c.pedido]={...(c.ant||{...c.nuevo,estado:'anulado'}),t:Date.now()}; stkSucio.add('o:'+c.pedido); }
+    else if(c.campo==='creado'){ const p=stkP(c.prod); if(p){ p.activo=false; stkTocar('p:'+p.id); } }
+    else { const p=stkP(c.prod); if(p){ p[c.campo]=c.ant; stkTocar('p:'+p.id); } }
+  });
+  op.deshecho=true; stkTocar('op:'+op.id); stkGuardarOp(inv); stkCommit();
+  return 'deshecho: '+(op.texto?'«'+op.texto.slice(0,60)+'»':op.tipos.join(', '));
+}
+/* ---------- formularios para copiar / pegar ---------- */
+function stkFormularioTexto(cat,modo){
+  const cats=cat&&stkCat(cat)?[stkCat(cat)]:stkCats();
+  return cats.map(c=>{ let g=null; const ls=[`STOCK ${c.nombre.toUpperCase()}`];
+    stkProds(c.id).forEach(p=>{ if(p.grupo&&p.grupo!==g){ g=p.grupo; ls.push(g); }
+      ls.push(`${stkEtiqueta(p)}: ${modo==='actual'?stkF(stkValor(p)):modo==='cero'?'0':''}`.trimEnd()); });
+    return ls.join('\n'); }).join('\n\n');
+}
+function stkFormulario(cat,modo){
+  const cats=[['','Todo el taller'],...stkCats().map(c=>[c.id,c.nombre])];
+  const bg=document.createElement('div'); bg.className='confirm-bg';
+  bg.innerHTML=`<div class="confirm-box imp-dlg"><h3>📋 Formulario para completar</h3>
+    <label>Categoría<select id="stkFCat">${cats.map(([v,n])=>`<option value="${v}"${v===(cat||'')?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
+    <label>Cómo viene<select id="stkFModo"><option value="vacio">Campos vacíos</option><option value="actual">Con el stock actual</option><option value="cero">Todo en cero</option></select></label>
+    <textarea id="stkFTxt" rows="12" readonly style="width:100%;font-family:ui-monospace,Menlo,monospace;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:8px"></textarea>
+    <p class="imp-mut" style="font-size:12px">Cópialo, complétalo (en Notas o WhatsApp) y pégalo en el recuadro de Stock. Lo que dejes vacío mantiene su stock; si quieres que lo vacío sea cero, escribe al final «vacíos en cero».</p>
+    <div class="imp-dlg-acc"><button class="btn ghost sm" data-c>Cerrar</button><button class="btn sm" data-k>📋 Copiar</button></div></div>`;
+  document.body.appendChild(bg);
+  const $q=s=>bg.querySelector(s), pinta=()=>{ $q('#stkFTxt').value=stkFormularioTexto($q('#stkFCat').value,$q('#stkFModo').value); };
+  $q('#stkFModo').value=modo||'vacio'; pinta(); $q('#stkFCat').onchange=pinta; $q('#stkFModo').onchange=pinta;
+  $q('[data-c]').onclick=()=>bg.remove(); bg.addEventListener('click',e=>{ if(e.target===bg) bg.remove(); });
+  $q('[data-k]').onclick=async()=>{ try{ await navigator.clipboard.writeText($q('#stkFTxt').value); toast('Formulario copiado.'); }catch(e){ $q('#stkFTxt').select(); toast('Selecciónalo y cópialo a mano.','error'); } };
+}
+/* Un formulario pegado se lee aquí mismo (sin IA): "Rojo - 10: 4". Vacío = se mantiene; "0" = cero. */
+function stkLeerFormulario(txt){
+  const lineas=String(txt||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const conDos=lineas.filter(l=>/:/.test(l)); if(conDos.length<2 && !/^stock\s/i.test(lineas[0]||'')) return null;
+  const vaciosCero=/vac[ií]os?\s*(en|=|son|como|a)?\s*(cero|0)|lo\s+dem[aá]s\s+(en|es)\s+cero|resto\s+(en|es)\s+cero/i.test(txt);
+  const todos=stkProds(null); const items=[], vacios=[], raros=[];
+  conDos.forEach(l=>{ const i=l.lastIndexOf(':'); const et=stkNorm(l.slice(0,i)), v=l.slice(i+1).trim();
+    const p=todos.find(p=>stkNorm(stkEtiqueta(p))===et)||todos.find(p=>stkNorm(p.nombre)===et);
+    if(!p){ raros.push(l.slice(0,i)); return; }
+    if(v===''){ vacios.push(p); return; }
+    const n=stkNum(v); if(n==null||n<0){ raros.push(l); return; } items.push({id:p.id,cantidad:n}); });
+  if(!items.length&&!vacios.length) return null;
+  if(vaciosCero) vacios.forEach(p=>items.push({id:p.id,cantidad:0}));
+  return {items,vacios:vaciosCero?[]:vacios,raros};
+}
+/* ---------- IA ---------- */
+const STK_SISTEMA=`Eres el asistente de inventario del taller de banderas Gary (Chile). El usuario recorre el taller con el celular y dicta (o escribe) cantidades.
+NO calculas compras ni stocks: solo traduces lo que dice a operaciones JSON. Responde SOLO un JSON:
+{"transcripcion":"(si viene AUDIO, lo que dijo, en texto)","ops":[...],"respuesta":"frase corta en español de Chile","pregunta":"(solo si algo es ambiguo)"}
+Operaciones (usa los "id" del CATÁLOGO, nunca inventes productos):
+- {"op":"fijar","items":[{"id":"...","cantidad":4}],"resto_cero":false,"categoria":"<id cat>"}  → "tengo 4 rojos", "rojo: 4", "actualiza rojo a 4", "en rojo tengo uno, dos, tres, cuatro" (=4). Reemplaza el stock.
+  resto_cero=true SOLO si dice "lo demás es cero", "lo que no te diga no lo tengo", "el resto en cero", "reinicia el stock de esta categoría"; y entonces "categoria" es obligatoria (solo esa categoría).
+- {"op":"sumar","items":[...],"motivo":"entrada|recepcion|correccion"}  → "agrega 2 rojos", "encontré 2 más", "súmale". "Llegaron 3 rojos" / "recibí" = motivo "recepcion".
+- {"op":"restar","items":[...],"motivo":"salida|correccion"}  → "descuenta", "usamos", "salieron", "se consumieron".
+- Correcciones mientras habla ("tengo dos negros, no, miento, uno"; "perdón", "quería decir", "en realidad", "no eran dos, eran tres"): usa SOLO la versión corregida.
+- Corrección de algo ya procesado (ver ÚLTIMAS OPERACIONES): genera los ajustes netos con motivo "correccion". Ej.: antes se sumaron 3 Azul Francia y dice "esos 3 eran azul rey" → restar 3 Azul Francia y sumar 3 Azul rey. "Me equivoqué, eran 2 rojos, no 3" (antes se sumaron 3) → restar 1 rojo.
+- Inventario físico por etapas: "por ahora tengo 2 rojos… deja el resto en cero, después sigo contando" → {"op":"inventario_iniciar","categoria":"telas","base":"cero","items":[...]} (base "actual" si dice que lo no contado se mantiene).
+  Con un INVENTARIO ABIERTO en esa categoría: "ahora agrega 4 rojos" → "sumar"; "tengo 4 rojos" → "fijar" (el sistema lo lleva al conteo provisional solo). "Listo, stock definitivo" → {"op":"inventario_cerrar","categoria":"..."}. "Cancela el inventario" → "inventario_cancelar".
+- Pedidos: "pedí 5 rojos al proveedor" / "marca como pedido" → {"op":"pedido","items":[...],"proveedor":""}. No cambia el stock.
+- Consultas (no cambian nada): "muéstrame los hilos" → {"op":"mostrar","categoria":"hilos"}; "solo los hilos café, amarillo y verde carabineros" → {"op":"mostrar","ids":[...]}; "lo que tengo que comprar" → {"op":"compras"} (con "categoria" si nombra una); "lo que está en cero" → {"op":"mostrar","filtro":"cero"}; "todo el stock" → {"op":"mostrar"}; "cuánto para llegar al máximo" → agrega "cpra2":true.
+- "Envíame el listado/formulario de telas para completar" → {"op":"formulario","categoria":"telas","modo":"vacio|actual|cero"} (vacío por defecto).
+- "Deshaz lo último" → {"op":"deshacer"}.
+- Cambiar mínimo/máximo/código/nombre SOLO si lo pide expresamente → {"op":"editar_producto","id":"...","campos":{"min":5,"max":10,"codigo":"00120","nombre":"..."}}. Producto nuevo → {"op":"nuevo_producto","categoria":"...","nombre":"...","codigo":"","min":null,"max":null,"stock":0}.
+Reglas:
+- La CATEGORÍA SELECCIONADA y lo que viene diciendo deciden el producto: en telas "blanco" es la tela Blanco; en hilos "blanco" es Hilo blanco (no "Blanco 40/2" salvo que diga 40/2). "Crema"/"cream" = Crea. "Wincha"/"winche"/"huinche" = Huinchas. "Naranjo" = Hilo naranja. Tolera errores de dictado, plural/singular y tildes.
+- Si un nombre puede ser dos productos (ej. "un verde" con Verde mapuche y Verde carabineros) y el contexto no lo aclara: NO lo incluyas y pregunta en "pregunta". Ejecuta lo demás que sí está claro.
+- Números en palabras o cifras ("cuatro", "4"). Los productos no mencionados NO se tocan (salvo resto_cero).
+- Nunca inventes cantidades. Si no entendiste nada, "ops":[] y explica en "respuesta".`;
+function stkEstadoIA(){
+  const cats=stkCats().map(c=>c.id+'='+c.nombre).join(', ');
+  const cat=stkCat(stkVista)?stkVista:'(ninguna; vista general)';
+  const prods=stkProds(null).map(p=>`${p.id} | ${p.cat} | ${stkEtiqueta(p)}${p.sin?' | también: '+p.sin.split('|').join(', '):''} | stock ${stkF(p.stock)}${stkInv(p.cat)?' | conteo '+stkF(stkValor(p)):''}`).join('\n');
+  const invs=stkCats().filter(c=>stkInv(c.id)).map(c=>c.id).join(', ')||'ninguno';
+  const ult=stkOps().filter(o=>!o.deshecho&&!o.esDeshacer).slice(0,3).map(o=>`«${o.texto||''}» → `+o.cambios.filter(c=>c.campo==='stock'||c.campo==='conteo').map(c=>`${c.prod}: ${c.ant}→${c.nuevo}`).join('; ')).join('\n')||'(ninguna)';
+  return `CATEGORÍAS: ${cats}\nCATEGORÍA SELECCIONADA: ${cat}\nINVENTARIO ABIERTO EN: ${invs}\nCATÁLOGO (id | categoría | producto | sinónimos | stock):\n${prods}\nÚLTIMAS OPERACIONES:\n${ult}`;
+}
+async function stkDictar(txt,audio){
+  txt=String(txt||'').trim(); if(!txt&&!audio) return;
+  const f=!audio&&stkLeerFormulario(txt);
+  if(f){
+    const porCat={}; f.items.forEach(x=>{ const c=stkP(x.id).cat; (porCat[c]=porCat[c]||[]).push(x); });
+    const r=stkAplicar(Object.entries(porCat).map(([c,its])=>({op:'fijar',items:its,categoria:c})), 'Formulario pegado');
+    stkMsg='📋 Formulario leído: '+f.items.length+' producto(s) actualizados'+(f.vacios.length?` · ${f.vacios.length} vacío(s) sin cambio`:'')+(f.raros.length?`\n⚠️ No reconocí: ${f.raros.join(', ')}`:'')+(r.avisos.length?'\n⚠️ '+r.avisos.join(' · '):'');
+    stkBorrador=''; render(); return;
+  }
+  const url=impUrl();
+  if(!url){ stkMsg='⚠️ Para dictar, conecta el puente de Google en Impresión → ⚙️ Conexión (es el mismo). Mientras, toca una fila para cambiarla a mano o pega un formulario.'; render(); return; }
+  stkPensando=true; stkMsg='🧠 Entendiendo…'; render();
+  try{
+    const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({accion:'ia',sistema:STK_SISTEMA,audio:audio||undefined,texto:'ESTADO:\n'+stkEstadoIA()+'\n\nINSTRUCCIÓN:\n'+(txt||'(viene en el AUDIO adjunto)')})});
+    const j=await res.json();
+    if(j.error==='falta_clave') throw new Error('falta la clave de Gemini en el puente');
+    if(j.error) throw new Error('la IA no respondió ('+(j.detalle||j.error)+')');
+    let o; try{ o=JSON.parse(String(j.texto||'').replace(/^```(json)?|```$/g,'').trim()); }catch(e){ throw new Error('la IA respondió algo que no entendí'); }
+    const dicho=audio?(o.transcripcion||'(audio)'):txt;
+    const r=stkAplicar(Array.isArray(o.ops)?o.ops:[], dicho);
+    stkMsg=(audio&&o.transcripcion?'🗣️ «'+o.transcripcion+'»\n':'')+(r.hechos.length?'✓ '+r.hechos.join(' · '):(o.respuesta?'✓ '+o.respuesta:''))
+      +(r.avisos.length?'\n⚠️ '+r.avisos.join(' · '):'')+(o.pregunta?'\n❓ '+o.pregunta:'');
+    stkMsg=stkMsg.trim();
+    if(r.hechos.length||!o.pregunta) stkBorrador='';
+    if(r.extra) setTimeout(r.extra,30);
+  }catch(e){ stkMsg='⚠️ No pude: '+e.message+(audio?'. Vuelve a grabar.':'. Tu texto sigue en la caja.'); }
+  stkPensando=false; render();
+}
+async function stkHablar(){
+  if(stkGrab){ stkGrab.rec.stop(); return; }
+  if(stkPensando) return;
+  if(!impUrl()){ stkMsg='⚠️ Para hablarle, conecta el puente en Impresión → ⚙️ Conexión.'; render(); return; }
+  if(!navigator.mediaDevices||!window.MediaRecorder){ toast('Este navegador no deja grabar audio.','error'); return; }
+  let st; try{ st=await navigator.mediaDevices.getUserMedia({audio:true}); }catch(e){ toast('Sin permiso para el micrófono.','error'); return; }
+  const tipo=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  const rec=new MediaRecorder(st,tipo?{mimeType:tipo}:undefined), partes=[];
+  stkGrab={rec,ini:Date.now(),st};
+  rec.ondataavailable=e=>{ if(e.data&&e.data.size) partes.push(e.data); };
+  rec.onstop=async()=>{
+    st.getTracks().forEach(t=>t.stop()); clearInterval(stkGrab.tic); const dur=Date.now()-stkGrab.ini; stkGrab=null;
+    const blob=new Blob(partes,{type:(rec.mimeType||tipo||'audio/mp4').split(';')[0]});
+    if(dur<700||!blob.size){ stkMsg='Grabación muy corta.'; render(); return; }
+    const b64=await new Promise(res=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+    stkDictar(stkBorrador,{mime:blob.type||'audio/mp4',data:b64});
+  };
+  rec.start(); stkMsg='🔴 Escuchando… cuenta tranquilo y aprieta ⏹ al terminar.'; render();
+  stkGrab.tic=setInterval(()=>{ const b=document.getElementById('stkBtnHablar'); if(b&&stkGrab) b.textContent='⏹ Listo ('+Math.round((Date.now()-stkGrab.ini)/1000)+' s)'; },500);
+}
+/* ---------- nube (mismo puente de Google que Impresión, clave "stock") ---------- */
+function stkFusionar(rem){
+  if(!rem) return false; if(rem.version) stkVerPuente=rem.version;
+  const s=rem.stock; if(!s) return false; let cambio=false;
+  Object.keys(s).forEach(k=>{ const x=s[k], a=STK[k]; if(!x) return; if(!a||(x.t||0)>(a.t||0)){ STK[k]=x; cambio=true; } });
+  if(cambio) stkGuardarLocal(); return cambio;
+}
+async function stkLeerNube(){
+  const url=impUrl(); if(!url||stkEnviando) return;
+  try{ const j=await (await fetch(url,{cache:'no-store'})).json(); stkNubeOk=true; if(stkFusionar(j)&&current==='stock'&&!stkGrab&&!stkPensando) render(); }
+  catch(e){ stkNubeOk=false; }
+  stkPintarEstado();
+}
+function stkProgramarNube(){ if(!impUrl()) return; clearTimeout(stkTimer); stkTimer=setTimeout(stkEnviarNube,1200); stkPintarEstado(); }
+async function stkEnviarNube(){
+  const url=impUrl(); if(!url||!stkSucio.size) return;
+  if(stkEnviando){ stkProgramarNube(); return; }
+  if(stkVerPuente&&stkVerPuente<4){ stkPintarEstado(); return; }
+  stkEnviando=true; const keys=[...stkSucio]; stkSucio.clear(); const datos={}; keys.forEach(k=>{ if(STK[k]) datos[k]=STK[k]; });
+  try{ const j=await (await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({accion:'guardar',datos:{stock:datos}})})).json();
+    stkNubeOk=true; stkFusionar(j); if(!j.stock) keys.forEach(k=>stkSucio.add(k)); }
+  catch(e){ stkNubeOk=false; keys.forEach(k=>stkSucio.add(k)); setTimeout(stkProgramarNube,15000); }
+  stkEnviando=false; stkPintarEstado();
+}
+function stkPintarEstado(){
+  const e=document.getElementById('stkEstado'); if(!e) return;
+  e.textContent=!impUrl()?'💾 Guardado en este equipo (conecta el puente en Impresión → ⚙️ para la nube y el dictado)'
+    :stkVerPuente&&stkVerPuente<4?'⚠️ Guardado solo en este equipo: actualiza el puente (Impresión → ⚙️ Conexión → «Cómo actualizar el puente»)'
+    :stkNubeOk===false?'⚠️ Sin conexión con la nube · reintenta solo':stkSucio.size?'☁️ Guardando…':'☁️ Guardado en la nube';
+}
+setInterval(()=>{ if(typeof current!=='undefined'&&current==='stock'&&!stkSucio.size&&!stkGrab) stkLeerNube(); },30000);
+/* ---------- pantalla ---------- */
+function stkTabla(prods,cat){
+  const c2=stkCpra2;
+  const filas=prods.map(p=>{ const v=stkValor(p), cp=stkCompra(v,p.min,p.max), cp2=stkCompra2(v,p.max), ped=stkPedidos().filter(o=>o.prod===p.id).reduce((s,o)=>s+o.cant-o.recibido,0), prov=stkInv(p.cat)&&stkInv(p.cat).conteo[p.id]==null;
+    return `<tr onclick="stkEditar('${p.id}')"><td class="stk-prod">${esc(stkEtiqueta(p))}${ped?` <small class="stk-ped" title="pedido pendiente">🚚${stkF(ped)}</small>`:''}</td><td class="num">${stkF(p.min)}</td><td class="num">${stkF(p.max)}</td>
+      <td class="num${prov?' stk-prov':''}">${stkF(v)}</td><td class="num stk-cpra">${cp?stkF(cp):''}</td>${c2?`<td class="num stk-cpra2">${cp2?stkF(cp2):''}</td>`:''}</tr>`; }).join('');
+  return `<div class="imp-twrap"><table class="stk-tabla"><thead><tr><th>Producto</th><th class="num">Min</th><th class="num">Max</th><th class="num">Stock</th><th class="num">Cpra</th>${c2?'<th class="num">Cpra 2</th>':''}</tr></thead><tbody>${filas||'<tr><td colspan="6" class="imp-vacio">Sin productos.</td></tr>'}</tbody></table></div>`;
+}
+function stkFecha(f){ if(!f) return ''; try{ return new Date(f.length===10?f+'T12:00':f).toLocaleDateString('es-CL',{day:'2-digit',month:'2-digit'}); }catch(e){ return f; } }
+function stkBloque(c,prods){
+  prods=prods||stkProds(c.id); const inv=stkInv(c.id);
+  const ult=prods.map(p=>p.fecha).filter(Boolean).sort().pop();
+  const total=c.id==='telas'?prods.reduce((s,p)=>s+(Number(stkValor(p))||0),0):null;
+  const nComp=prods.filter(p=>stkCompra(stkValor(p),p.min,p.max)>0).length;
+  return `<div class="imp-bloque stk-bloque">
+    <div class="stk-btit"><b>${esc(c.nombre)}</b><span class="imp-mut">${ult?' · act. '+stkFecha(ult):''}${total!=null?` · ${stkF(total)} ${c.unidad||''}`:''}${nComp?` · <b class="stk-cpra">${nComp} a comprar</b>`:''}</span></div>
+    ${inv?`<div class="stk-inv">🧮 Inventario físico abierto (${inv.base==='cero'?'lo no contado = 0':'lo no contado mantiene su stock'}) · cantidades y compras <b>provisionales</b>
+      <div class="imp-acc" style="margin-top:6px"><button class="btn sm" onclick="stkRapido([{op:'inventario_cerrar',categoria:'${c.id}'}],'Inventario terminado')">✓ Terminar: es el stock definitivo</button><button class="btn ghost sm" onclick="stkRapido([{op:'inventario_cancelar',categoria:'${c.id}'}],'Inventario cancelado')">Cancelar</button></div></div>`:''}
+    ${stkTabla(prods,c.id)}
+    <div class="imp-acc stk-bacc"><button class="btn ghost sm" onclick="stkFormulario('${c.id}','vacio')">📋 Formulario</button>
+      ${inv?'':`<button class="btn ghost sm" onclick="stkIniciarInv('${c.id}')">🧮 Inventario físico</button>`}
+      <button class="btn ghost sm" onclick="stkAgregarProducto('${c.id}')">＋ Producto</button></div>
+  </div>`;
+}
+function stkResumen(){
+  const ps=stkProds(null), comp=ps.filter(p=>stkCompra(stkValor(p),p.min,p.max)>0), cero=ps.filter(p=>!stkValor(p)), invs=stkCats().filter(c=>stkInv(c.id)), peds=stkPedidos();
+  return `<div class="stk-resumen"><div><b>${ps.length}</b><small>productos</small></div><div onclick="stkIr('compras')" style="cursor:pointer"><b class="stk-cpra">${comp.length}</b><small>a comprar</small></div>
+    <div onclick="stkRapido([{op:'mostrar',filtro:'cero'}])" style="cursor:pointer"><b>${cero.length}</b><small>sin stock</small></div><div><b>${peds.length}</b><small>pedidos en camino</small></div>${invs.length?`<div><b>${invs.length}</b><small>inventario abierto</small></div>`:''}</div>`;
+}
+function stkComprasTexto(cat,modo2){
+  const cats=cat?[stkCat(cat)].filter(Boolean):stkCats();
+  return cats.map(c=>{ const ls=stkProds(c.id).map(p=>({p,n:modo2?stkCompra2(stkValor(p),p.max):stkCompra(stkValor(p),p.min,p.max)})).filter(x=>x.n>0)
+      .map(x=>{ let u=stkUnidad(x.p); if(x.n===1&&/s$/.test(u)) u=u.slice(0,-1); return `• ${stkEtiqueta(x.p)}: ${stkF(x.n)}${u?' '+u:''}`; });
+    return ls.length?c.nombre.toUpperCase()+'\n'+ls.join('\n'):''; }).filter(Boolean).join('\n\n');
+}
+function stkVistaCompras(){
+  const cat=stkFiltro&&stkFiltro.cat; const txt=stkComprasTexto(cat,stkCpra2); const peds=stkPedidos();
+  return `<div class="imp-bloque"><div class="stk-btit"><b>🛒 Compras pendientes${cat?' · '+esc(stkCat(cat).nombre):''}</b><span class="imp-mut">${stkCpra2?' · completar todo al máximo (Cpra 2)':' · según mínimos y máximos'}</span></div>
+    <div class="imp-acc" style="margin-bottom:8px">${[['','Todo'],...stkCats().map(c=>[c.id,c.nombre])].map(([v,n])=>`<button class="btn ${((cat||'')===v)?'':'ghost'} sm" onclick="stkFiltro=${v?`{cat:'${v}'}`:'null'};render()">${esc(n)}</button>`).join('')}</div>
+    ${txt?`<pre class="stk-pre">${esc(txt)}</pre>`:'<p class="imp-vacio">No hay nada que comprar 🎉</p>'}
+    <div class="imp-acc">${txt?`<button class="btn sm" onclick="stkCopiar(stkComprasTexto(${cat?`'${cat}'`:'null'},stkCpra2))">📋 Copiar</button>
+      <a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Pedido Banderas Gary\n\n'+txt)}">WhatsApp</a>
+      <button class="btn ghost sm" onclick="stkMarcarPedido(${cat?`'${cat}'`:'null'})">🚚 Marcar como pedido</button>`:''}
+      <button class="btn ghost sm" onclick="stkCpra2=!stkCpra2;render()">${stkCpra2?'Volver a compra normal':'Comparar: completar al máximo'}</button></div></div>
+    ${peds.length?`<div class="imp-bloque"><div class="stk-btit"><b>🚚 Pedidos por recibir</b><span class="imp-mut"> · no cambian el stock hasta que llegan</span></div>
+      ${peds.map(o=>{ const p=stkP(o.prod); return p?`<div class="stk-ped-fila"><span>${esc(stkEtiqueta(p))}<br><small class="imp-mut">${stkFecha(o.fecha)} · pedido ${stkF(o.cant)}${o.recibido?' · llegaron '+stkF(o.recibido):''}</small></span><span class="imp-acc"><button class="btn sm" onclick="stkRecibir('${o.id}')">Llegó</button><button class="btn ghost sm" onclick="stkAnularPedido('${o.id}')">✕</button></span></div>`:''; }).join('')}</div>`:''}`;
+}
+function stkVistaHistorial(){
+  const ops=stkOps().slice(0,150);
+  const lin=c=>{ if(c.campo==='stock'||c.campo==='conteo'){ const p=stkP(c.prod); const d=(c.nuevo??0)-(c.ant??0); return `<div class="stk-hl"><span>${esc(p?stkEtiqueta(p):c.prod)}${c.campo==='conteo'?' <small class="imp-mut">(conteo)</small>':''}</span><span class="num">${stkF(c.ant)||'—'} → <b>${stkF(c.nuevo)}</b> <small class="${d>0?'imp-ok':d<0?'imp-neg':''}">${d>0?'+':''}${stkF(d)}</small></span></div>`; }
+    if(c.campo==='sesion') return `<div class="stk-hl imp-mut"><span>Inventario ${esc((stkCat(c.cat)||{}).nombre||c.cat)}: ${c.nuevo&&c.nuevo.abierta?'abierto':c.nuevo&&c.nuevo.cancelada?'cancelado':'cerrado'}</span></div>`;
+    if(c.campo==='pedido'){ const p=stkP((c.nuevo||c.ant||{}).prod); return `<div class="stk-hl imp-mut"><span>Pedido ${esc(p?stkEtiqueta(p):'')}: ${c.nuevo?stkF(c.nuevo.cant)+' ('+c.nuevo.estado+')':''}</span></div>`; }
+    const p=stkP(c.prod); return `<div class="stk-hl imp-mut"><span>${esc(p?stkEtiqueta(p):c.prod)} · ${esc(c.campo)}: ${esc(c.ant==null?'—':String(c.ant))} → ${esc(c.nuevo==null?'—':String(c.nuevo))}</span></div>`; };
+  return `<div class="imp-bloque"><div class="stk-btit"><b>🕘 Historial</b><span class="imp-mut"> · cada cambio queda guardado</span></div>
+    <div class="imp-acc" style="margin-bottom:8px"><button class="btn ghost sm" onclick="stkRapido([{op:'deshacer'}])">↶ Deshacer la última operación</button></div>
+    ${ops.length?ops.map(o=>`<div class="stk-op${o.deshecho?' stk-deshecho':''}"><div class="stk-oph">${new Date(o.ts).toLocaleString('es-CL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} · ${esc([...new Set(o.tipos)].map(t=>STK_TIPO[t]||t).join(', '))}${o.deshecho?' · <b>deshecho</b>':''}${o.texto?`<br><small>«${esc(o.texto.slice(0,160))}»</small>`:''}</div>${o.cambios.map(lin).join('')}</div>`).join(''):'<p class="imp-vacio">Todavía no hay cambios.</p>'}</div>`;
+}
+function stkVistaAdmin(){
+  const inact=stkProds(null,true).filter(p=>p.activo===false);
+  return `<div class="imp-bloque"><div class="stk-btit"><b>⚙️ Categorías</b></div>
+    ${stkCats(true).map((c,i)=>`<div class="stk-ped-fila"><span>${esc(c.nombre)}${c.activo===false?' <small class="imp-mut">(oculta)</small>':''}<br><small class="imp-mut">${stkProds(c.id).length} productos${c.unidad?' · '+esc(c.unidad):''}</small></span>
+      <span class="imp-acc"><button class="btn ghost sm" onclick="stkMoverCat('${c.id}',-1)">↑</button><button class="btn ghost sm" onclick="stkMoverCat('${c.id}',1)">↓</button><button class="btn ghost sm" onclick="stkEditarCat('${c.id}')">✏️</button></span></div>`).join('')}
+    <div class="imp-acc" style="margin-top:8px"><button class="btn sm" onclick="stkEditarCat(null)">＋ Categoría</button><button class="btn ghost sm" onclick="stkAgregarProducto(null)">＋ Producto</button></div></div>
+    ${inact.length?`<div class="imp-bloque"><div class="stk-btit"><b>Productos desactivados</b></div>${inact.map(p=>`<div class="stk-ped-fila"><span>${esc(stkEtiqueta(p))} <small class="imp-mut">${esc((stkCat(p.cat)||{}).nombre||'')}</small></span><button class="btn ghost sm" onclick="stkRapido([{op:'editar_producto',id:'${p.id}',campos:{activo:true}}],'Reactivar')">Reactivar</button></div>`).join('')}</div>`:''}
+    <div class="imp-bloque"><div class="stk-btit"><b>Respaldos y exportar</b></div><div class="imp-acc">
+      <button class="btn ghost sm" onclick="stkExportarCSV()">⬇ Inventario (Excel/CSV)</button><button class="btn ghost sm" onclick="stkExportarHistCSV()">⬇ Historial (CSV)</button>
+      <button class="btn ghost sm" onclick="stkCopiar(stkFormularioTexto('','actual'))">📋 Copiar todo el stock (texto)</button><button class="btn ghost sm" onclick="stkRespaldo()">⬇ Respaldo completo</button></div></div>`;
+}
+function renderStock(){
+  const chips=[['todo','Todo'],...stkCats().map(c=>[c.id,c.nombre.replace(' y ',' / ')]),['compras','🛒 Compras'],['historial','🕘 Historial'],['admin','⚙️']];
+  const nComp=stkProds(null).filter(p=>stkCompra(stkValor(p),p.min,p.max)>0).length;
+  let cuerpo='';
+  if(stkVista==='compras') cuerpo=stkVistaCompras();
+  else if(stkVista==='historial') cuerpo=stkVistaHistorial();
+  else if(stkVista==='admin') cuerpo=stkVistaAdmin();
+  else if(stkFiltro&&(stkFiltro.ids||stkFiltro.filtro)){
+    let ps=stkProds(null);
+    if(stkFiltro.ids) ps=stkFiltro.ids.map(stkP).filter(Boolean);
+    if(stkFiltro.filtro==='cero') ps=ps.filter(p=>!stkValor(p));
+    if(stkFiltro.filtro==='comprar') ps=ps.filter(p=>stkCompra(stkValor(p),p.min,p.max)>0);
+    cuerpo=`<div class="stk-filtro">Mostrando ${stkFiltro.filtro==='cero'?'lo que está en cero':stkFiltro.filtro==='comprar'?'lo que hay que comprar':'solo lo que pediste'} · <a href="#" onclick="stkFiltro=null;render();return false">ver todo</a></div>`
+      +stkCats().map(c=>{ const s=ps.filter(p=>p.cat===c.id); return s.length?stkBloque(c,s):''; }).join('');
+  } else if(stkCat(stkVista)) cuerpo=stkBloque(stkCat(stkVista));
+  else cuerpo=stkResumen()+stkCats().map(c=>stkBloque(c)).join('');
+  return `<div class="backlink" onclick="go('inicio')">← Volver al inicio</div>
+  <div class="imp-cab"><div><h1>📦 Stock taller</h1><div class="imp-estado" id="stkEstado"></div></div>
+    <div class="imp-acc"><button class="btn ghost sm" onclick="stkCpra2=!stkCpra2;render()">${stkCpra2?'Ocultar Cpra 2':'Cpra 2 (al máximo)'}</button></div></div>
+  <div class="imp-dictado">
+    <textarea id="stkTexto" rows="2" placeholder="Habla con 🎙️ o escribe: «Telas: tengo cuatro rojos, cinco blancos y tres azul rey». También puedes pegar un formulario completado.">${esc(stkBorrador)}</textarea>
+    <div class="imp-dict-acc">
+      <button class="btn imp-hablar${stkGrab?' rec':''}" id="stkBtnHablar" onclick="stkHablar()" ${stkPensando?'disabled':''}>${stkGrab?'⏹ Listo':'🎙️ Hablar'}</button>
+      <span class="imp-ayuda">Recorre el taller y dicta. Para «lo demás es cero» dilo. Toca una fila para cambiarla a mano.</span>
+      <button class="btn ghost" onclick="stkRapido([{op:'deshacer'}])">↶ Deshacer</button>
+      <button class="btn" onclick="stkDictar(document.getElementById('stkTexto').value)" ${stkPensando?'disabled':''}>${stkPensando?'Entendiendo…':'Enviar'}</button>
+    </div>
+    ${stkMsg?`<div class="imp-msg">${esc(stkMsg)}</div>`:''}
+  </div>
+  <div class="stk-chips">${chips.map(([id,n])=>`<button class="${stkVista===id&&!(stkFiltro&&(stkFiltro.ids||stkFiltro.filtro)&&id==='todo')?'on':''}" onclick="stkIr('${id}')">${esc(n)}${id==='compras'&&nComp?` <b>${nComp}</b>`:''}</button>`).join('')}</div>
+  ${cuerpo}`;
+}
+function bindStock(){
+  const t=document.getElementById('stkTexto'); if(t) t.oninput=()=>{ stkBorrador=t.value; };
+  stkPintarEstado();
+}
+function stkIr(v){ stkVista=v; stkFiltro=null; render(); }
+function stkRapido(ops,texto){ const r=stkAplicar(ops,texto||''); stkMsg=((r.hechos.length?'✓ '+r.hechos.join(' · '):'')+(r.avisos.length?'\n⚠️ '+r.avisos.join(' · '):'')).trim(); render(); if(r.extra) r.extra(); }
+async function stkCopiar(t){ try{ await navigator.clipboard.writeText(t); toast('Copiado.'); }catch(e){ toast('No se pudo copiar.','error'); } }
+function stkEditar(id){
+  const p=stkP(id); if(!p) return; const inv=stkInv(p.cat);
+  const hist=stkOps().flatMap(o=>o.cambios.filter(c=>c.prod===id&&c.campo==='stock').map(c=>({o,c}))).slice(0,6);
+  impDialogo(stkEtiqueta(p), [
+    {k:'stock',l:inv?'Conteo provisional (inventario abierto)':'Stock actual ('+(stkUnidad(p)||'unidades')+')',v:stkF(stkValor(p)),num:1},
+    {k:'min',l:'Mínimo',v:stkF(p.min),num:1},{k:'max',l:'Máximo (objetivo al comprar)',v:stkF(p.max),num:1},
+    {k:'nombre',l:'Nombre',v:p.nombre},{k:'codigo',l:'Código del proveedor',v:p.codigo},
+    {k:'unidad',l:'Unidad (vacío = la de la categoría)',v:p.unidad,ph:(stkCat(p.cat)||{}).unidad||'unidades'},
+    {k:'cat',l:'Categoría',tipo:'select',v:p.cat,ops:stkCats().map(c=>[c.id,c.nombre])},
+    {k:'sin',l:'Otros nombres que usas (separados por |)',v:p.sin},{k:'obs',l:'Observaciones',v:p.obs},
+    {tipo:'html',html:hist.length?`<div class="stk-mini-hist"><b>Últimos cambios</b>${hist.map(({o,c})=>`<div>${stkFecha(o.ts)} · ${STK_TIPO[c.tipo]||c.tipo}: ${stkF(c.ant)} → ${stkF(c.nuevo)}</div>`).join('')}</div>`:''}],
+    [{t:'↑',fn:()=>{ stkMoverProd(id,-1); }},{t:'↓',fn:()=>{ stkMoverProd(id,1); }},
+     {t:'Desactivar',cls:'danger',fn:()=>{ stkRapido([{op:'editar_producto',id,campos:{activo:false}}],'Desactivar '+stkEtiqueta(p)); }},
+     {t:'Guardar',cls:'',fn:v=>{
+      const s=stkNum(v.stock), mn=v.min===''?null:stkNum(v.min), mx=v.max===''?null:stkNum(v.max);
+      if(v.stock!==''&&(s==null||s<0)){ toast('Stock no válido.','error'); return false; }
+      if(mn!=null&&mx!=null&&mx<mn){ toast('El máximo no puede ser menor que el mínimo.','error'); return false; }
+      const ops=[];
+      if(v.stock!==''&&s!==stkValor(p)) ops.push({op:'fijar',items:[{id,cantidad:s}],motivo:'ajuste'});
+      ops.push({op:'editar_producto',id,campos:{min:mn,max:mx,nombre:v.nombre.trim()||p.nombre,codigo:v.codigo.trim(),unidad:v.unidad.trim(),cat:v.cat,sin:v.sin.trim(),obs:v.obs.trim()}});
+      const r=stkAplicar(ops,'Edición a mano: '+stkEtiqueta(p));
+      stkMsg=r.avisos.length?'⚠️ '+r.avisos.join(' · '):'✓ '+stkEtiqueta(stkP(id))+' guardado'; render(); }}]);
+}
+function stkMoverProd(id,dir){
+  const p=stkP(id), ls=stkProds(p.cat), i=ls.indexOf(p), j=i+dir; if(j<0||j>=ls.length) return;
+  ls.splice(i,1); ls.splice(j,0,p); ls.forEach((x,k)=>{ if(x.orden!==k){ x.orden=k; stkTocar('p:'+x.id); } }); stkCommit(); render();
+}
+function stkMoverCat(id,dir){ const l=STK.cats.lista, i=l.findIndex(c=>c.id===id), j=i+dir; if(j<0||j>=l.length) return; const [c]=l.splice(i,1); l.splice(j,0,c); stkTocar('cats'); stkCommit(); render(); }
+function stkEditarCat(id){
+  const c=id?stkCat(id):null;
+  impDialogo(c?'Categoría '+c.nombre:'Nueva categoría',[{k:'nombre',l:'Nombre',v:c?c.nombre:''},{k:'unidad',l:'Unidad habitual (rollos, conos, metros…)',v:c?c.unidad:''},
+    ...(c?[{k:'activo',l:'Visible',tipo:'select',v:c.activo===false?'0':'1',ops:[['1','Sí'],['0','No (ocultar)']]}]:[])],
+    [{t:'Cancelar',fn:()=>{}},{t:'Guardar',cls:'',fn:v=>{ const n=v.nombre.trim(); if(!n){ toast('Falta el nombre.','error'); return false; }
+      if(c){ c.nombre=n; c.unidad=v.unidad.trim(); c.activo=v.activo!=='0'; }
+      else { let nid=stkSlug(n)||'cat'; while(stkCat(nid)) nid+='-2'; STK.cats.lista.push({id:nid,nombre:n,unidad:v.unidad.trim(),activo:true}); }
+      stkTocar('cats'); stkCommit(); render(); }}]);
+}
+function stkAgregarProducto(cat){
+  impDialogo('Producto nuevo',[{k:'cat',l:'Categoría',tipo:'select',v:cat||stkCats()[0].id,ops:stkCats().map(c=>[c.id,c.nombre])},{k:'nombre',l:'Nombre'},{k:'codigo',l:'Código (opcional)'},
+    {k:'min',l:'Mínimo',num:1},{k:'max',l:'Máximo',num:1},{k:'stock',l:'Stock actual',num:1}],
+    [{t:'Cancelar',fn:()=>{}},{t:'Crear',cls:'',fn:v=>{ if(!v.nombre.trim()){ toast('Falta el nombre.','error'); return false; }
+      stkRapido([{op:'nuevo_producto',categoria:v.cat,nombre:v.nombre.trim(),codigo:v.codigo.trim(),min:v.min,max:v.max,stock:v.stock}],'Producto nuevo'); }}]);
+}
+function stkIniciarInv(cat){
+  impDialogo('🧮 Inventario físico · '+stkCat(cat).nombre,[{k:'base',l:'Lo que no cuentes…',tipo:'select',v:'cero',ops:[['cero','queda en 0 (conteo desde cero)'],['actual','mantiene su stock actual']]},
+    {tipo:'html',html:'<p class="imp-mut" style="font-size:12.5px">Mientras está abierto, lo que dictes se va sumando a un conteo provisional (puedes contar por partes en distintos lugares). Al final toca «Terminar» o di «listo, stock definitivo».</p>'}],
+    [{t:'Cancelar',fn:()=>{}},{t:'Empezar',cls:'',fn:v=>{ stkVista=cat; stkRapido([{op:'inventario_iniciar',categoria:cat,base:v.base}],'Inventario físico '+stkCat(cat).nombre); }}]);
+}
+function stkMarcarPedido(cat){
+  const items=(cat?stkProds(cat):stkProds(null)).map(p=>({id:p.id,cantidad:stkCpra2?stkCompra2(stkValor(p),p.max):stkCompra(stkValor(p),p.min,p.max)})).filter(x=>x.cantidad>0);
+  if(!items.length) return;
+  confirmDialog(`¿Marcar ${items.length} producto(s) como pedidos? El stock no cambia hasta que lleguen.`,()=>{ stkRapido([{op:'pedido',items}],'Pedido de compra'); },'Marcar pedido');
+}
+function stkRecibir(oid){
+  const o=STK['o:'+oid], p=o&&stkP(o.prod); if(!p) return;
+  impDialogo('Llegó: '+stkEtiqueta(p),[{k:'c',l:`Cantidad que llegó (pedido ${stkF(o.cant)}${o.recibido?', ya llegaron '+stkF(o.recibido):''})`,v:stkF(o.cant-o.recibido),num:1}],
+    [{t:'Cancelar',fn:()=>{}},{t:'Sumar al stock',cls:'',fn:v=>{ const c=stkNum(v.c); if(!c||c<0){ toast('Cantidad no válida.','error'); return false; }
+      stkRapido([{op:'sumar',motivo:'recepcion',items:[{id:p.id,cantidad:c}]}],'Recepción de compra'); }}]);
+}
+function stkAnularPedido(oid){
+  const o=STK['o:'+oid]; if(!o) return;
+  confirmDialog('¿Quitar este pedido? (no cambia el stock)',()=>{ const op=stkNuevaOp('Pedido anulado'); op.tipos=['pedido']; const ant={...o}; o.estado='anulado'; stkTocar('o:'+oid);
+    op.cambios.push({pedido:oid,campo:'pedido',ant,nuevo:{...o}}); stkGuardarOp(op); stkCommit(); render(); },'Quitar');
+}
+function stkDescargar(nombre,texto,tipo){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([texto],{type:tipo})); a.download=nombre; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); }
+const stkCsv=v=>{ const s=v==null?'':String(v); return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
+function stkExportarCSV(){
+  const filas=[['Categoría','Producto','Código','Unidad','Min','Max','Stock','Cpra','Cpra 2','Actualizado']];
+  stkCats().forEach(c=>stkProds(c.id).forEach(p=>{ const v=stkValor(p); filas.push([c.nombre,p.nombre,p.codigo,stkUnidad(p),stkF(p.min),stkF(p.max),stkF(v),stkF(stkCompra(v,p.min,p.max)||''),stkF(stkCompra2(v,p.max)||''),p.fecha||'']); }));
+  stkDescargar('stock_taller_'+new Date().toISOString().slice(0,10)+'.csv','\ufeff'+filas.map(f=>f.map(stkCsv).join(';')).join('\n'),'text/csv');
+}
+function stkExportarHistCSV(){
+  const filas=[['Fecha','Producto','Categoría','Movimiento','Anterior','Nuevo','Variación','Dictado','Deshecho']];
+  stkOps().forEach(o=>o.cambios.filter(c=>c.campo==='stock').forEach(c=>{ const p=stkP(c.prod)||{}; filas.push([new Date(o.ts).toLocaleString('es-CL'),stkEtiqueta(p),(stkCat(p.cat)||{}).nombre||'',STK_TIPO[c.tipo]||c.tipo,c.ant,c.nuevo,(c.nuevo??0)-(c.ant??0),o.texto,o.deshecho?'sí':'']); }));
+  stkDescargar('historial_stock_'+new Date().toISOString().slice(0,10)+'.csv','\ufeff'+filas.map(f=>f.map(stkCsv).join(';')).join('\n'),'text/csv');
+}
+function stkRespaldo(){ stkDescargar('stock_respaldo_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(STK,null,1),'application/json'); }
+
 let current='inicio';
 const nav=document.getElementById('nav');
 MODULES.forEach(m=>{
@@ -1681,6 +2230,7 @@ function render(){
   }
   if(current==='mercado') bindMercadoForm();
   if(current==='impresion'){ bindImpresion(); if(!window.__impLeido){ window.__impLeido=1; impLeerNube(); } }
+  if(current==='stock'){ bindStock(); if(!window.__stkLeido){ window.__stkLeido=1; stkLeerNube(); } }
   if(current==='produccion'){
     bindProduccion();
     const wrapDespues=document.querySelector('.prod-table-wrap');
@@ -5945,6 +6495,7 @@ const MODULOS_GARY=[
   {id:'produccion', nombre:'Órdenes de trabajo', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h3"/></svg>'},
   {id:'operarios', nombre:'Producción operarios', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18.5 14.5A6.5 6.5 0 0 1 21.5 20"/></svg>'},
   {id:'impresion', nombre:'Impresión', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>'},
+  {id:'stock', nombre:'Stock taller', svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>'},
 ];
 function pintarModulosGary(){
   const l=document.getElementById('modsLista'); if(!l) return;
@@ -5964,6 +6515,7 @@ function renderModule(m){
   if(m.id==='operarios'){ return renderOperarios(); }
   if(m.id==='sublimacion'){ return renderSublimacion(m); }
   if(m.id==='impresion'){ return renderImpresion(); }
+  if(m.id==='stock'){ return renderStock(); }
   if(m.id==='costos'){ return renderCostos(m); }
   if(m.id==='costos2'){ return renderCostos2(m); }
   if(m.id==='mercado'){ return renderMercado(m); }
@@ -9767,7 +10319,7 @@ window.addEventListener('resize', ajustarAltoHeader);
 /* Auto-actualización: el teléfono a veces conserva una copia vieja de la app (caché del navegador)
    y entonces no conoce las hojas de OT nuevas. Se compara APP_BUILD con el de la versión publicada
    y, si difiere, se recarga una sola vez saltándose la caché. Se sube APP_BUILD en cada publicación. */
-const APP_BUILD='20261216-6';
+const APP_BUILD='20261217-1';
 async function appVerificarVersion(){
   // Con la app guardada (service worker), él mismo baja la versión publicada y avisa si cambió:
   // así no se descarga la página completa dos veces.
