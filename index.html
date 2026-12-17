@@ -166,9 +166,26 @@
     padding-top:env(safe-area-inset-top,0px);box-sizing:border-box}
   body.vista-operarios{overflow:hidden}
   /* Botón flotante con el logo + panel de módulos (mismo formato que la app de Platón) */
-  .fab-mods{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:60;width:58px;height:58px;
+  .fab-mods{position:fixed;left:calc(50% - 29px);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:60;width:58px;height:58px;
     border-radius:50%;border:0;background:#fff;box-shadow:0 6px 20px rgba(20,24,32,.22);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
   .fab-mods img{width:44px;height:44px;border-radius:50%}
+  /* círculos de las otras apps: NA a la izquierda, Platón (Anasep) a la derecha; Gary queda al medio */
+  .fab-app{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:60;width:58px;height:58px;border-radius:50%;border:0;
+    background:#fff;box-shadow:0 6px 20px rgba(20,24,32,.22);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;
+    -webkit-tap-highlight-color:transparent;transition:transform .15s}
+  .fab-app:active,.fab-mods:active{transform:scale(.94)}
+  .fab-app img{width:38px;height:38px;object-fit:contain;pointer-events:none}
+  .fab-app.na{left:16px} .fab-app.na img{width:44px;height:44px}
+  .fab-app.platon{right:16px}
+  body.vista-operarios .fab-app{bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+  /* transición con el logo al medio al cambiar de módulo o de app (como en Platón) */
+  .transicion{position:fixed;inset:0;z-index:65;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+    background:#fdfcf8;color:var(--muted);font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}
+  .transicion.ver{opacity:1;pointer-events:auto}
+  .transicion img{width:min(160px,42vw);height:auto;border-radius:24px}
+  .transicion .barra{width:120px;height:3px;border-radius:3px;background:var(--line);overflow:hidden}
+  .transicion .barra i{display:block;width:40%;height:100%;background:linear-gradient(90deg,#2a9d8f,#d4a017);animation:transBarra 1.1s ease-in-out infinite}
+  @keyframes transBarra{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
   .mods-fondo{position:fixed;inset:0;z-index:70;background:rgba(20,24,32,.35);opacity:0;pointer-events:none;transition:opacity .2s}
   .mods-hoja{position:fixed;left:0;right:0;bottom:0;z-index:71;background:#fdfcf8;border-radius:22px 22px 0 0;
     padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateY(105%);transition:transform .25s ease;
@@ -865,7 +882,10 @@
   <span class="pill" id="clock">—</span>
 </header>
 
+<button type="button" class="fab-app na" onclick="irOtraApp('na')" aria-label="Abrir NA · Personal"><img src="https://nicolasanavalon.github.io/sii-dte/platon/logo-na.svg" alt=""></button>
 <button type="button" class="fab-mods" id="fabMods" onclick="abrirModulosGary()" aria-label="Módulos"><img src="icono-gary-192.png" alt=""></button>
+<button type="button" class="fab-app platon" onclick="irOtraApp('anasep')" aria-label="Abrir Platón (Anasep)"><img src="https://nicolasanavalon.github.io/sii-dte/platon/logo-simbolo.png" alt=""></button>
+<div class="transicion" id="transicion"><img id="transLogo" src="icono-gary-512.png" alt=""><div class="barra"><i></i></div><span id="transTxt">Cargando…</span></div>
 <div class="mods-fondo" onclick="cerrarModulosGary()"></div>
 <div class="mods-hoja" role="dialog" aria-label="Módulos de Gary">
   <div class="mods-tirador"></div>
@@ -2173,8 +2193,24 @@ MODULES.forEach(m=>{
   b.dataset.id=m.id;
   nav.appendChild(b);
 });
+/* Transición con el logo al medio, como en Platón. */
+function mostrarTransicion(logo, txt, ms){
+  const t=document.getElementById('transicion'); if(!t) return;
+  document.getElementById('transLogo').src=logo; document.getElementById('transTxt').textContent=txt||'Cargando…';
+  t.classList.add('ver'); clearTimeout(mostrarTransicion._t);
+  if(ms) mostrarTransicion._t=setTimeout(()=>t.classList.remove('ver'), ms);
+}
+const PLATON_URL='https://nicolasanavalon.github.io/sii-dte/platon/';
+function irOtraApp(e){
+  cerrarModulosGary();
+  mostrarTransicion(e==='na' ? PLATON_URL+'logo-na.svg' : PLATON_URL+'logo-anasep.png', e==='na' ? 'Abriendo NA…' : 'Abriendo Platón…');
+  setTimeout(()=>{ advertirSalidaSiSucia(()=>{ location.href=PLATON_URL+'?menu='+e; }); }, 350);
+}
+let goPrimera=true;
 function go(id){
   advertirSalidaSiSucia(()=>{
+    if(!goPrimera && id!==current){ const M=(typeof MODULOS_GARY!=='undefined'?MODULOS_GARY:[]).find(x=>x.id===id); mostrarTransicion('icono-gary-512.png', 'Cargando '+(M?M.nombre:'')+'…', 650); }
+    goPrimera=false;
     current=id; window.scrollTo(0,0);
     document.body.classList.toggle('vista-operarios', id==='operarios');
     pintarModulosGary();
@@ -10319,7 +10355,7 @@ window.addEventListener('resize', ajustarAltoHeader);
 /* Auto-actualización: el teléfono a veces conserva una copia vieja de la app (caché del navegador)
    y entonces no conoce las hojas de OT nuevas. Se compara APP_BUILD con el de la versión publicada
    y, si difiere, se recarga una sola vez saltándose la caché. Se sube APP_BUILD en cada publicación. */
-const APP_BUILD='20261217-1';
+const APP_BUILD='20261217-2';
 async function appVerificarVersion(){
   // Con la app guardada (service worker), él mismo baja la versión publicada y avisa si cambió:
   // así no se descarga la página completa dos veces.
@@ -10366,4 +10402,6 @@ if('serviceWorker' in navigator){
 setTimeout(appVerificarVersion, 1500);
 
 go('produccion'); // al abrir la app siempre parte en Órdenes de trabajo
+// desde Platón: …/taller-gary/?menu=1 llega con el menú de módulos abierto
+if(new URLSearchParams(location.search).get('menu')){ abrirModulosGary(); history.replaceState(null,'',location.pathname+location.hash); }
 </script>
