@@ -1894,6 +1894,78 @@ function stkLeerFormulario(txt){
   if(vaciosCero) vacios.forEach(p=>items.push({id:p.id,cantidad:0}));
   return {items,vacios:vaciosCero?[]:vacios,raros};
 }
+/* ---------- Texto escrito (sin IA ni configuración) ----------
+   Entiende: «Telas: 4 rojos, 5 blancos y 3 azul rey» · «rojo 4» · «rojo: 4» · «agrega 2 rojos» · «resta 1 negro»
+   · «llegaron 3 rojos» · «lo demás es cero» · «deshacer». La categoría la da el comienzo («Telas:», «hilos …»)
+   o la pestaña elegida arriba. */
+const STK_NUMS={un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,
+  dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,treinta:30,cuarenta:40,cincuenta:50,cien:100,cero:0,ninguno:0,ninguna:0,nada:0};
+const STK_RELLENO=new Set(['tengo','hay','quedan','queda','son','es','stock','de','del','la','el','los','las','rollos','rollo','conos','cono','unidades','unidad',
+  'en','a','al','actualiza','actualizar','pon','ponle','poner','cambia','cambiar','tela','telas','y','me','que','con','total','solo']);
+const stkClave=t=>stkNorm(t).replace(/[(),.:]/g,' ').split(/\s+/).filter(w=>w&&!STK_RELLENO.has(w)).map(w=>{const r=w.replace(/s$/,'');return w.length>3?r.replace(/e$/,'')||r:w;}).join(' ');
+function stkBuscarProd(txt,cat){
+  const k=stkClave(txt); if(!k) return {p:null};
+  const prueba=lista=>{
+    const res=[];
+    for(const p of lista){
+      const nombres=[p.nombre,stkEtiqueta(p),...(p.sin?p.sin.split('|'):[])];
+      const corto=p.cat==='hilos'?stkClave(p.nombre.replace(/^hilo\s+/i,'')):null;   // «blanco» en hilos = Hilo blanco
+      let pts=corto&&corto===k?(cat==='hilos'?3:2):0;
+      for(const n of nombres){ const c=stkClave(n); if(!c) continue;
+        if(c===k) pts=Math.max(pts,3);
+        else if(c.split(' ').length>1&&(k===c.split(' ').slice(0,-1).join(' ')||c.startsWith(k+' '))) pts=Math.max(pts,1); }
+      if(pts) res.push([pts,p]);
+    }
+    if(!res.length) return null;
+    const max=Math.max(...res.map(r=>r[0])), mejores=res.filter(r=>r[0]===max).map(r=>r[1]);
+    return mejores.length===1?{p:mejores[0]}:{p:null,dudas:mejores};
+  };
+  if(cat){ const r=prueba(stkProds(cat)); if(r) return r; }
+  return prueba(stkProds(null))||{p:null};
+}
+function stkLeerTexto(txt){
+  let t=String(txt||'').trim(); if(!t) return null;
+  if(/^(deshac|deshaz|deshace)/i.test(stkNorm(t))) return {ops:[{op:'deshacer'}],malos:[],dudas:[]};
+  let cat=stkCat(stkVista)?stkVista:null;
+  // Categoría al comienzo: «Telas: …», «hilos …», «en argollas …»
+  const ini=stkNorm(t).replace(/^en\s+/,'');
+  for(const c of stkCats()){ for(const n of [c.id,stkNorm(c.nombre),stkNorm(c.nombre).split(' ')[0]]){
+    if(n&&(ini===n||ini.startsWith(n+' ')||ini.startsWith(n+':'))){ cat=c.id; if(new RegExp('^\\s*(en\\s+)?[^:]{0,40}:').test(t)&&stkNorm(t.split(':')[0]).replace(/^en\s+/,'')===n) t=t.replace(new RegExp('^\\s*(en\\s+)?'+n.replace(/[.*+?^${}()|[\]\\/]/g,'\\$&')+'\\s*:?','i'),''); break; } }
+    if(cat&&cat===c.id&&t!==txt) break; }
+  const restoCero=/(lo\s+dem[aá]s|el\s+resto|resto)\s+(es|en|son|queda|a)?\s*(cero|0)/i.test(t);
+  t=t.replace(/(,|\by\b)?\s*(lo\s+dem[aá]s|el\s+resto|resto)\s+(es|en|son|queda|a)?\s*(cero|0)\.?/ig,'');
+  const partes=t.split(/\r?\n|;|,\s+|,(?=\D)|\s+y\s+(?=\S)/i).map(x=>x.trim()).filter(Boolean);
+  const grupos={fijar:[],sumar:[],restar:[]}, malos=[], dudas=[]; let modo='fijar', motivo='';
+  for(let parte of partes){
+    const n=stkNorm(parte);
+    if(/\b(agrega|agregar|agregale|suma|sumar|sumale|encontre|anade|mas)\b/.test(n)||/^\+/.test(parte)){ modo='sumar'; motivo='entrada'; }
+    else if(/\b(llegaron|llego|recibi|recibimos)\b/.test(n)){ modo='sumar'; motivo='recepcion'; }
+    else if(/\b(resta|restar|restale|descuenta|descontar|usamos|use|salieron|saca|sacar|quita|quitar|gaste|gastamos)\b/.test(n)||/^-\s*\d/.test(parte)){ modo='restar'; motivo='salida'; }
+    else if(/\b(tengo|hay|quedan|actualiza|pon|cambia)\b/.test(n)||/:/.test(parte)){ modo='fijar'; }
+    const limpio=n.replace(/\b(agrega|agregar|agregale|suma|sumar|sumale|encontre|anade|mas|llegaron|llego|recibi|recibimos|resta|restar|restale|descuenta|descontar|usamos|use|salieron|saca|sacar|quita|quitar|gaste|gastamos|otros?|otras?)\b/g,' ').replace(/^[+-]/,'').trim();
+    // cantidad: tras «:», al final o al comienzo
+    let cant=null, nombre=null; const toks=limpio.split(/\s+/).filter(Boolean);
+    const numDe=w=>w==null?null:(w in STK_NUMS?STK_NUMS[w]:(/^\d+([.,]\d+)?$/.test(w)?stkNum(w):null));
+    const intentos=[];
+    if(/:/.test(parte)){ const i=parte.lastIndexOf(':'); intentos.push([parte.slice(0,i),numDe(stkNorm(parte.slice(i+1)).split(/\s+/)[0])]); }
+    if(toks.length>1){ intentos.push([toks.slice(0,-1).join(' '),numDe(toks[toks.length-1])]); intentos.push([toks.slice(1).join(' '),numDe(toks[0])]); }
+    let hallado=null, duda=null;
+    for(const [nm,c] of intentos){ if(c==null) continue; const r=stkBuscarProd(nm,cat); if(r.p){ hallado=r.p; cant=c; break; } if(r.dudas&&!duda) duda=[nm,r.dudas]; }
+    if(hallado){ const g=grupos[modo]; const ya=g.find(x=>x.id===hallado.id); if(ya) ya.cantidad=cant; else g.push({id:hallado.id,cantidad:cant,motivo}); if(!cat&&modo==='fijar') cat=cat; }
+    else if(duda) dudas.push(`«${duda[0].trim()}» puede ser ${duda[1].map(p=>stkEtiqueta(p)).join(' o ')}`);
+    else malos.push(parte);
+  }
+  const ops=[];
+  if(grupos.fijar.length||restoCero){
+    const porCat={}; grupos.fijar.forEach(x=>{ const c=stkP(x.id).cat; (porCat[c]=porCat[c]||[]).push({id:x.id,cantidad:x.cantidad}); });
+    if(restoCero&&cat&&!porCat[cat]) porCat[cat]=[];
+    Object.entries(porCat).forEach(([c,its])=>ops.push({op:'fijar',items:its,categoria:c,resto_cero:restoCero&&c===cat}));
+    if(restoCero&&!cat) dudas.push('para «lo demás es cero» dime la categoría (ej. «Telas: 4 rojos, lo demás es cero») o elige la pestaña');
+  }
+  const porMotivo=(tipo)=>{ const m={}; grupos[tipo].forEach(x=>(m[x.motivo]=m[x.motivo]||[]).push({id:x.id,cantidad:x.cantidad})); Object.entries(m).forEach(([mo,its])=>ops.push({op:tipo,items:its,motivo:mo})); };
+  porMotivo('sumar'); porMotivo('restar');
+  return {ops,malos,dudas};
+}
 /* ---------- IA ---------- */
 const STK_SISTEMA=`Eres el asistente de inventario del taller de banderas Gary (Chile). El usuario recorre el taller con el celular y dicta (o escribe) cantidades.
 NO calculas compras ni stocks: solo traduces lo que dice a operaciones JSON. Responde SOLO un JSON:
@@ -1934,8 +2006,17 @@ async function stkDictar(txt,audio){
     stkMsg='📋 Formulario leído: '+f.items.length+' producto(s) actualizados'+(f.vacios.length?` · ${f.vacios.length} vacío(s) sin cambio`:'')+(f.raros.length?`\n⚠️ No reconocí: ${f.raros.join(', ')}`:'')+(r.avisos.length?'\n⚠️ '+r.avisos.join(' · '):'');
     stkBorrador=''; render(); return;
   }
+  // Lo escrito se entiende aquí mismo (sin configurar nada). Solo si no se entiende y hay puente, se le pregunta a la IA.
+  const l=!audio&&stkLeerTexto(txt);
   const url=impUrl();
-  if(!url){ stkMsg='⚠️ Para dictar, conecta el puente de Google en Impresión → ⚙️ Conexión (es el mismo). Mientras, toca una fila para cambiarla a mano o pega un formulario.'; render(); return; }
+  if(l&&(l.ops.length||!url)){
+    const r=l.ops.length?stkAplicar(l.ops,txt):{hechos:[],avisos:[]};
+    stkMsg=((r.hechos.length?'✓ '+r.hechos.join(' · '):'')+(r.avisos.length?'\n⚠️ '+r.avisos.join(' · '):'')
+      +(l.malos.length?'\n⚠️ No entendí: '+l.malos.map(x=>'«'+x+'»').join(', ')+'. Escribe el producto y la cantidad, ej. «rojo 4» o «agrega 2 rojos».':'')
+      +(l.dudas.length?'\n❓ '+l.dudas.join(' · '):'')).trim()||'No entendí. Ejemplo: «Telas: 4 rojos, 5 blancos» o «agrega 2 rojos».';
+    if(r.hechos.length&&!l.malos.length&&!l.dudas.length) stkBorrador='';
+    render(); if(r.extra) setTimeout(r.extra,30); return;
+  }
   stkPensando=true; stkMsg='🧠 Entendiendo…'; render();
   try{
     const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
@@ -2000,7 +2081,7 @@ async function stkEnviarNube(){
 }
 function stkPintarEstado(){
   const e=document.getElementById('stkEstado'); if(!e) return;
-  e.textContent=!impUrl()?'💾 Guardado en este equipo (conecta el puente en Impresión → ⚙️ para la nube y el dictado)'
+  e.textContent=!impUrl()?'💾 Guardado en este equipo'
     :stkVerPuente&&stkVerPuente<4?'⚠️ Guardado solo en este equipo: actualiza el puente (Impresión → ⚙️ Conexión → «Cómo actualizar el puente»)'
     :stkNubeOk===false?'⚠️ Sin conexión con la nube · reintenta solo':stkSucio.size?'☁️ Guardando…':'☁️ Guardado en la nube';
 }
@@ -2093,10 +2174,9 @@ function renderStock(){
   <div class="imp-cab"><div><h1>📦 Stock taller</h1><div class="imp-estado" id="stkEstado"></div></div>
     <div class="imp-acc"><button class="btn ghost sm" onclick="stkCpra2=!stkCpra2;render()">${stkCpra2?'Ocultar Cpra 2':'Cpra 2 (al máximo)'}</button></div></div>
   <div class="imp-dictado">
-    <textarea id="stkTexto" rows="2" placeholder="Habla con 🎙️ o escribe: «Telas: tengo cuatro rojos, cinco blancos y tres azul rey». También puedes pegar un formulario completado.">${esc(stkBorrador)}</textarea>
+    <textarea id="stkTexto" rows="2" placeholder="Escribe: «Telas: 4 rojos, 5 blancos y 3 azul rey» · «agrega 2 rojos» · «resta 1 negro». También puedes pegar un formulario completado.">${esc(stkBorrador)}</textarea>
     <div class="imp-dict-acc">
-      <button class="btn imp-hablar${stkGrab?' rec':''}" id="stkBtnHablar" onclick="stkHablar()" ${stkPensando?'disabled':''}>${stkGrab?'⏹ Listo':'🎙️ Hablar'}</button>
-      <span class="imp-ayuda">Recorre el taller y dicta. Para «lo demás es cero» dilo. Toca una fila para cambiarla a mano.</span>
+      <span class="imp-ayuda">Para dejar en cero lo no nombrado, agrega «lo demás es cero». Toca una fila para cambiarla a mano.</span>
       <button class="btn ghost" onclick="stkRapido([{op:'deshacer'}])">↶ Deshacer</button>
       <button class="btn" onclick="stkDictar(document.getElementById('stkTexto').value)" ${stkPensando?'disabled':''}>${stkPensando?'Entendiendo…':'Enviar'}</button>
     </div>
@@ -10367,7 +10447,7 @@ window.addEventListener('resize', ajustarAltoHeader);
 /* Auto-actualización: el teléfono a veces conserva una copia vieja de la app (caché del navegador)
    y entonces no conoce las hojas de OT nuevas. Se compara APP_BUILD con el de la versión publicada
    y, si difiere, se recarga una sola vez saltándose la caché. Se sube APP_BUILD en cada publicación. */
-const APP_BUILD='20261217-4';
+const APP_BUILD='20261217-2';
 async function appVerificarVersion(){
   // Con la app guardada (service worker), él mismo baja la versión publicada y avisa si cambió:
   // así no se descarga la página completa dos veces.
