@@ -1612,7 +1612,8 @@ function impConexion(){
       try{ localStorage.setItem(IMP_URL_KEY,u); }catch(e){}
       nubeConfigGuardar('impUrl',u).catch(()=>{});
       impFusionar(j); impNubeOk=true; await impEnviarNube();
-      bg.remove(); impMsg=j.ia?'✓ Conectado: nube e IA listas. Prueba dictando.':'✓ Nube conectada. Falta la clave de Gemini (paso 3) para entender dictados.'; render();
+      bg.remove(); if(current==='stock'){ stkMsg='✓ Conectado a la nube. Tus otros equipos se conectan solos.'; stkLeerNube(); }
+      impMsg=j.ia?'✓ Conectado: nube e IA listas. Prueba dictando.':'✓ Nube conectada. Falta la clave de Gemini (paso 3) para entender dictados.'; render();
     }catch(e){ est.textContent='⚠️ No responde ('+e.message+'). Revisa que esté implementado como Aplicación web con acceso "Cualquier usuario".'; }
   };
 }
@@ -2117,7 +2118,7 @@ async function stkEnviarNube(){
 }
 function stkPintarEstado(){
   const e=document.getElementById('stkEstado'); if(!e) return;
-  e.textContent=!impUrl()?'💾 Guardado en este equipo'
+  e.textContent=!impUrl()?'💾 Guardado solo en este equipo · toca «☁️ Conectar a la nube» (se hace una vez y queda para todos tus equipos)'
     :stkVerPuente&&stkVerPuente<4?'⚠️ Guardado solo en este equipo: actualiza el puente (Impresión → ⚙️ Conexión → «Cómo actualizar el puente»)'
     :stkNubeOk===false?'⚠️ Sin conexión con la nube · reintenta solo':stkSucio.size?'☁️ Guardando…':'☁️ Guardado en la nube';
 }
@@ -2222,7 +2223,7 @@ function renderStock(){
   else cuerpo=stkResumen()+stkCats().map(c=>stkBloque(c)).join('');
   return `<div class="backlink" onclick="go('inicio')">← Volver al inicio</div>
   <div class="imp-cab"><div><h1>📦 Stock taller</h1><div class="imp-estado" id="stkEstado"></div></div>
-    <div class="imp-acc"><button class="btn ghost sm" onclick="stkRapido([{op:'deshacer'}])">↶ Deshacer</button><button class="btn ghost sm" onclick="stkCpra2=!stkCpra2;render()">${stkCpra2?'Ocultar Cpra 2':'Cpra 2 (al máximo)'}</button></div></div>
+    <div class="imp-acc">${impUrl()?'':`<button class="btn sm" onclick="impConexion()">☁️ Conectar a la nube</button>`}<button class="btn ghost sm" onclick="stkRapido([{op:'deshacer'}])">↶ Deshacer</button><button class="btn ghost sm" onclick="stkCpra2=!stkCpra2;render()">${stkCpra2?'Ocultar Cpra 2':'Cpra 2 (al máximo)'}</button></div></div>
   ${stkMsg?`<div class="imp-msg">${esc(stkMsg)}</div>`:''}
   <div class="stk-chips">${chips.map(([id,n])=>`<button class="${stkVista===id&&!(stkFiltro&&(stkFiltro.ids||stkFiltro.filtro)&&id==='todo')?'on':''}" onclick="stkIr('${id}')">${esc(n)}${id==='compras'&&nComp?` <b>${nComp}</b>`:''}</button>`).join('')}</div>
   ${cuerpo}`;
@@ -10489,7 +10490,7 @@ window.addEventListener('resize', ajustarAltoHeader);
 /* Auto-actualización: el teléfono a veces conserva una copia vieja de la app (caché del navegador)
    y entonces no conoce las hojas de OT nuevas. Se compara APP_BUILD con el de la versión publicada
    y, si difiere, se recarga una sola vez saltándose la caché. Se sube APP_BUILD en cada publicación. */
-const APP_BUILD='20261217-4';
+const APP_BUILD='20261217-5';
 async function appVerificarVersion(){
   // Con la app guardada (service worker), él mismo baja la versión publicada y avisa si cambió:
   // así no se descarga la página completa dos veces.
