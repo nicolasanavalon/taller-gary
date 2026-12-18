@@ -82,6 +82,7 @@
   .imp-tabla td.imp-band{white-space:normal;min-width:110px}
   .imp-tabla .num{text-align:right}
   .imp-tabla .imp-x{width:30px;padding:0 0 0 4px!important;text-align:right}
+  .imp-xpapel{border:1px solid #e6d3d3;background:#fff;color:#b23b3b;border-radius:8px;width:26px;height:26px;font-size:13px;line-height:1;cursor:pointer;padding:0;margin-left:6px;vertical-align:middle}
   .imp-tabla .imp-x button{border:1px solid #e6d3d3;background:#fff;color:#b23b3b;border-radius:8px;width:28px;height:28px;font-size:14px;line-height:1;cursor:pointer;padding:0}
   .imp-tip{font-size:11.5px;margin:4px 2px 0}
   .imp-btit{cursor:pointer} .imp-lapiz{font-size:13px;opacity:.55}
@@ -140,7 +141,7 @@
   @media (max-width:760px){
     .imp-tabla{font-size:12.5px} .imp-tabla td,.imp-tabla th{padding:7px 3px} .imp-tabla th{font-size:11px}
     .imp-tabla td.imp-band{min-width:0;word-break:break-word} .imp-bloque{padding:10px 8px}
-    .imp-res td:last-child,.imp-res th:last-child{display:none}
+    .imp-res td:nth-last-child(2),.imp-res th:nth-last-child(2){display:none}
     .imp-cab h1{font-size:20px} .imp-saldos b{font-size:18px}
   }
   .pill{font-size:11px;color:var(--gold-d);background:var(--gold-soft);border:1px solid var(--gold-line);
@@ -1429,11 +1430,11 @@ function renderImpresion(){
     const bl=impBloques(l), tot=impTotales(l), rs=impResumenRollos(l), pap=impControlPapel(l);
     cuerpo=`${bl.length?bl.map(b=>impBloqueHtml(b,l)).join(''):'<div class="imp-vacio-grande">Listado vacío. Empieza diciendo qué rollo tienes.</div>'}
       <div class="imp-total">${tot.ots.length?'OT '+esc(tot.ots.join(', '))+' · ':''}${impF(tot.n,0)} banderas · ${impF(tot.largo)} metros lineales de impresión</div>
-      ${rs.length?`<h3 class="imp-h3">Rollos de tela</h3><div class="imp-twrap"><table class="imp-tabla imp-res"><thead><tr><th>Rollo</th><th class="num">Inicial</th><th class="num">Usado</th><th class="num">Disponible</th><th class="num">Band.</th><th>Estado</th></tr></thead><tbody>
-        ${rs.map(x=>`<tr onclick="impEditarRollo('${x.r.id}')"><td><b>${esc(x.r.tipo)}</b>${x.r.obs?' · '+esc(x.r.obs):''}</td><td class="num">${impF(x.r.metros)}</td><td class="num">${impF(x.usado)}</td><td class="num"><b class="${x.disp<0?'imp-neg':x.bajoReserva?'imp-ojo':'imp-ok'}">${impF(x.disp)}</b>${x.r.reserva!=null?`<br><small>reserva ${impF(x.r.reserva)}</small>`:''}</td><td class="num">${impF(x.n,0)}</td><td>${x.estado}</td></tr>`).join('')}
+      ${rs.length?`<h3 class="imp-h3">Rollos de tela</h3><div class="imp-twrap"><table class="imp-tabla imp-res"><thead><tr><th>Rollo</th><th class="num">Inicial</th><th class="num">Usado</th><th class="num">Disponible</th><th class="num">Band.</th><th>Estado</th><th class="imp-x"></th></tr></thead><tbody>
+        ${rs.map(x=>`<tr onclick="impEditarRollo('${x.r.id}')"><td><b>${esc(x.r.tipo)}</b>${x.r.obs?' · '+esc(x.r.obs):''}</td><td class="num">${impF(x.r.metros)}</td><td class="num">${impF(x.usado)}</td><td class="num"><b class="${x.disp<0?'imp-neg':x.bajoReserva?'imp-ojo':'imp-ok'}">${impF(x.disp)}</b>${x.r.reserva!=null?`<br><small>reserva ${impF(x.r.reserva)}</small>`:''}</td><td class="num">${impF(x.n,0)}</td><td>${x.estado}</td><td class="imp-x"><button onclick="event.stopPropagation();impBorrarRollo('${x.r.id}')" aria-label="Borrar rollo">✕</button></td></tr>`).join('')}
         </tbody></table></div>`:''}
       <h3 class="imp-h3">Control de papel</h3>
-      ${pap.length?pap.map(x=>`<div class="imp-twrap"><table class="imp-tabla imp-papel"><thead><tr><th>Concepto${x.p?` <span class="imp-mut">· rollo ${esc(x.pid)}</span>`:''}</th><th class="num">Metros</th></tr></thead><tbody>
+      ${pap.length?pap.map(x=>`<div class="imp-twrap"><table class="imp-tabla imp-papel"><thead><tr><th>Concepto${x.p?` <span class="imp-mut">· rollo ${esc(x.pid)}</span>`:''}</th><th class="num">Metros${x.p?` <button class="imp-xpapel" onclick="impBorrarPapel('${x.pid}')" aria-label="Borrar rollo de papel">✕</button>`:''}</th></tr></thead><tbody>
         <tr${x.p?` onclick="impEditarPapel('${x.pid}')"`:''}><td>Papel inicial disponible</td><td class="num">${x.p&&x.p.metros!=null?impF(x.p.metros):'<span class="imp-mut">sin definir</span>'}</td></tr>
         ${x.lineas.map(y=>`<tr${y.perdida?` onclick="impEditarPerdida('${y.perdida.id}')"`:y.grupo?` onclick="impEditarGrupo('${y.grupo.id}')"`:''}><td>${esc(y.concepto)}${y.grupo?' <span class="imp-mut">(grupo)</span>':''}</td><td class="num">-${impF(y.m)}</td></tr>`).join('')}
         <tr class="imp-sub"><td>Consumo acumulado</td><td class="num">${impF(x.consumo)}</td></tr>
@@ -1551,7 +1552,25 @@ function impEditarRollo(id, extra){
   const l=impL(), r=l&&impRollo(l,id); if(!r) return;
   impDialogo('Rollo '+r.tipo, [{k:'tipo',l:'Tela',v:r.tipo},{k:'metros',l:'Metros iniciales',v:impF(r.metros),num:1},{k:'reserva',l:'Reserva mínima',v:r.reserva==null?'':impF(r.reserva),num:1},
     {k:'terminado',l:'Estado',tipo:'select',v:r.terminado?'1':'',ops:[['','Disponible / en uso'],['1','Terminado']]},{k:'obs',l:'Observaciones',v:r.obs}],
-    [...(extra||[]),{t:'Cancelar',fn:()=>{}},{t:'Guardar',cls:'',fn:v=>{ impRapido([{op:'editar_rollo',id,campos:{...v, terminado:!!v.terminado}}]); }}]);
+    [...(extra||[]),{t:'Borrar rollo',cls:'danger',fn:()=>{ setTimeout(()=>impBorrarRollo(id),0); }},{t:'Cancelar',fn:()=>{}},{t:'Guardar',cls:'',fn:v=>{ impRapido([{op:'editar_rollo',id,campos:{...v, terminado:!!v.terminado}}]); }}]);
+}
+function impBorrarRollo(id){
+  const l=impL(), r=l&&impRollo(l,id); if(!r) return;
+  const x=impResumenRollos(l).find(y=>y.r.id===id);
+  if(!confirm(`¿Borrar el rollo ${r.tipo} de ${impF(r.metros)} m?`+(x&&x.n?`\nTiene ${impF(x.n,0)} banderas: quedarán en el rollo anterior del listado.`:''))) return;
+  impSnapshot();
+  l.rollos=l.rollos.filter(y=>y.id!==id);
+  l.items=l.items.filter(it=>!(it.tipo==='ROLLO'&&it.rollo===id));
+  impTocar(l); impMsg=`🗑 Borré el rollo ${r.tipo} (${impF(r.metros)} m). Si fue un error, toca ↶ Deshacer.`; render();
+}
+function impBorrarPapel(id){
+  const l=impL(), p=l&&impPapel(l,id); if(!p) return;
+  if(!confirm(`¿Borrar el rollo de papel ${id}${p.metros!=null?` (${impF(p.metros)} m)`:''} y sus pérdidas?`)) return;
+  impSnapshot();
+  l.papeles=l.papeles.filter(y=>y.id!==id);
+  l.items=l.items.filter(it=>!(it.tipo==='PAPEL'&&it.papel===id));
+  l.perdidas=(l.perdidas||[]).filter(d=>d.papel!==id);
+  impTocar(l); impMsg=`🗑 Borré el rollo de papel ${id}. Si fue un error, toca ↶ Deshacer.`; render();
 }
 function impAgregarPapel(){
   impDialogo('Rollo de papel', [{k:'metros',l:'Metros disponibles del rollo',num:1},{k:'perdida',l:'Pérdida inicial de entrada (m)',num:1}],
@@ -1560,7 +1579,7 @@ function impAgregarPapel(){
 function impEditarPapel(id){
   const l=impL(), p=l&&impPapel(l,id); if(!p) return;
   impDialogo('Papel '+id, [{k:'metros',l:'Metros disponibles al inicio',v:p.metros==null?'':impF(p.metros),num:1},{k:'perdida',l:'Agregar pérdida (m)',num:1}],
-    [{t:'Cancelar',fn:()=>{}},{t:'Guardar',cls:'',fn:v=>{ const ops=[{op:'editar_papel',id,metros:v.metros}]; if(impNum(v.perdida)) ops.push({op:'perdida',papel_id:id,metros:v.perdida}); impRapido(ops); }}]);
+    [{t:'Borrar rollo',cls:'danger',fn:()=>{ setTimeout(()=>impBorrarPapel(id),0); }},{t:'Cancelar',fn:()=>{}},{t:'Guardar',cls:'',fn:v=>{ const ops=[{op:'editar_papel',id,metros:v.metros}]; if(impNum(v.perdida)) ops.push({op:'perdida',papel_id:id,metros:v.perdida}); impRapido(ops); }}]);
 }
 function impEditarPerdida(id){
   const l=impL(), d=l&&(l.perdidas||[]).find(x=>x.id===id); if(!d) return;
@@ -10494,7 +10513,7 @@ window.addEventListener('resize', ajustarAltoHeader);
 /* Auto-actualización: el teléfono a veces conserva una copia vieja de la app (caché del navegador)
    y entonces no conoce las hojas de OT nuevas. Se compara APP_BUILD con el de la versión publicada
    y, si difiere, se recarga una sola vez saltándose la caché. Se sube APP_BUILD en cada publicación. */
-const APP_BUILD='20261217-6';
+const APP_BUILD='20261218-1';
 async function appVerificarVersion(){
   // Con la app guardada (service worker), él mismo baja la versión publicada y avisa si cambió:
   // así no se descarga la página completa dos veces.
