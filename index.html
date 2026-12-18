@@ -1454,14 +1454,13 @@ function renderImpresion(){
     </div>
   </div>
   <div class="imp-dictado">
-    <textarea id="impTexto" rows="2" placeholder="Habla con 🎙️ o escribe: «Agrega la OT 1608, Ancud Wincha, dos banderas, 6,12 de largo por 1,35 de ancho»"></textarea>
+    <textarea id="impTexto" rows="2" hidden placeholder="Habla con 🎙️ o escribe: «Agrega la OT 1608, Ancud Wincha, dos banderas, 6,12 de largo por 1,35 de ancho»"></textarea>
     <div class="imp-dict-acc">
       <button class="btn imp-hablar${impGrab?' rec':''}" id="impBtnHablar" onclick="impHablar()" ${impPensando?'disabled':''}>${impGrab?'⏹ Listo':'🎙️ Hablar'}</button>
-      <span class="imp-ayuda">Aprieta 🎙️, habla normal y aprieta ⏹. La IA escucha tu voz. También puedes escribir.</span>
+      ${impPensando?'<span class="imp-ayuda">Entendiendo…</span>':'<span style="flex:1"></span>'}
       <button class="btn ghost" onclick="if(impDeshacer()){impMsg='↶ Deshecho';render();}">↶ Deshacer</button>
-      <button class="btn" onclick="impDictar(document.getElementById('impTexto').value)" ${impPensando?'disabled':''}>${impPensando?'Entendiendo…':'Enviar'}</button>
     </div>
-    ${impMsg?`<div class="imp-msg">${esc(impMsg)}</div>`:''}
+    ${impAvisar()}
   </div>
   <div class="imp-botones">
     <button class="btn ghost sm" onclick="impAgregarFila()">＋ Fila</button>
@@ -1473,6 +1472,17 @@ function renderImpresion(){
     <button class="btn ghost sm" onclick="impExportar()">⬇ Respaldo</button>
   </div>
   ${cuerpo}`;
+}
+// El resultado de cada dictado se muestra un momento como aviso flotante (no ocupa espacio en la pantalla).
+let impMsgVisto='';
+function impAvisar(){
+  if(impMsg && impMsg!==impMsgVisto){
+    impMsgVisto=impMsg;
+    const lineas=String(impMsg).split('\n').filter(x=>x.trim()&&!x.startsWith('🗣'));
+    const txt=(lineas.length?lineas:[impMsg]).join(' · ');
+    if(!impMsg.startsWith('🔴')) setTimeout(()=>toast(txt, /^(✓|🗑|↶)/.test(txt)?'':(/no |error|falt/i.test(txt)?'error':'')),0);
+  }
+  return '';
 }
 function bindImpresion(){
   const t=document.getElementById('impTexto');
@@ -10513,7 +10523,7 @@ window.addEventListener('resize', ajustarAltoHeader);
 /* Auto-actualización: el teléfono a veces conserva una copia vieja de la app (caché del navegador)
    y entonces no conoce las hojas de OT nuevas. Se compara APP_BUILD con el de la versión publicada
    y, si difiere, se recarga una sola vez saltándose la caché. Se sube APP_BUILD en cada publicación. */
-const APP_BUILD='20261218-1';
+const APP_BUILD='20261218-2';
 async function appVerificarVersion(){
   // Con la app guardada (service worker), él mismo baja la versión publicada y avisa si cambió:
   // así no se descarga la página completa dos veces.
